@@ -9,7 +9,7 @@
    three a faint highlight: periwinkle (Ousia) / sky cyan (Pneuma), high on the left
    Switching sends one and two across to trade places with a soft pulse while the colours crossfade. */
 
-.scene { position: absolute; inset: 0; z-index: -3; pointer-events: none; }
+.scene { position: absolute; inset: 0; z-index: -3; overflow: hidden; pointer-events: none; }
 .aura { position: absolute; inset: 0; }
 
 .orb {
