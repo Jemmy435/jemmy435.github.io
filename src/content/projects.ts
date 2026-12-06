@@ -162,7 +162,7 @@ export const projects: Project[] = [
     layout: "featured",
     tag: "Disaster recovery",
     status: { label: "Completed", tone: "live" },
-    title: "Multi-region disaster recovery for WordPress on AWS",
+    title: "Multi-region disaster recovery for app servers on AWS",
     lead:
       "Grew out of my thesis, where I built and tested Pilot Light and Warm Standby across two AWS regions. This production design keeps a ready copy of the site in us-west-2 and switches to it automatically when us-east-1 fails, without relying on the region that's down.",
     failover: {
@@ -170,13 +170,13 @@ export const projects: Project[] = [
         "Route 53 sends users through AWS WAF and a load balancer to us-east-1. The database, secrets and media replicate to us-west-2. If us-east-1 fails, a failover plan running in us-west-2 promotes the replica, starts the warm pool, shifts traffic and reports the recovery time.",
       edge: [
         { title: "Route 53", text: "Failover records, one per region" },
-        { title: "AWS WAF and load balancer", text: "HTTPS with ACM certificates, WordPress rule set" },
+        { title: "AWS WAF and load balancer", text: "HTTPS with ACM certificates, managed rule sets" },
       ],
       primary: {
         code: "us-east-1",
         role: "primary",
         items: [
-          { name: "WordPress servers", note: "Private subnets, golden AMI" },
+          { name: "App servers", note: "Private subnets, golden AMI" },
           { name: "RDS MySQL", note: "Writer, KMS-encrypted" },
           { name: "Secrets Manager", note: "Database credentials" },
           { name: "S3", note: "Media uploads" },
