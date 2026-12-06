@@ -3,14 +3,14 @@ import { plain } from "@/lib/todo";
 import { resolveHeroArt } from "@/lib/art";
 import { HeroScene } from "./HeroScene";
 import { Icon } from "./Icon";
-import { Monument } from "./Monument";
+import { ThemeOrbs } from "./ThemeOrbs";
 import { T } from "./Text";
 import s from "./Hero.module.css";
 
 /**
- * The hero: the river city behind, the statue and its vortex on the cliff at
- * the left, the name and intro over the sky. Server component: it looks for
- * commissioned artwork in public/art/ at build time (see src/content/art.ts).
+ * The hero: the name and intro on the left, the Ousia and Pneuma orbs on the
+ * right (they switch the theme), the night or day sky behind. Server component:
+ * it looks for optional artwork in public/art/ at build time (src/content/art.ts).
  */
 export function Hero() {
   const art = resolveHeroArt();
@@ -18,7 +18,6 @@ export function Hero() {
     <section id="hero" className={s.hero} aria-labelledby="name-h">
       <HeroScene art={art.backdrop} />
       <div className={s.veil} aria-hidden="true" />
-      <Monument art={art} />
       <div className={`wrap ${s.inner}`}>
         <div className={s.copy}>
           <p className={s.where}>
@@ -39,6 +38,9 @@ export function Hero() {
               {profile.linkedin && <a href={plain(profile.linkedin)}>LinkedIn</a>}
             </span>
           </div>
+        </div>
+        <div className={s.orbit}>
+          <ThemeOrbs art={art.vortex} className={s.orbs} />
         </div>
       </div>
     </section>

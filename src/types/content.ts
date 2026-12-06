@@ -218,32 +218,18 @@ export interface ContactBlock { title: string; intro: string }
 export interface ArtPair { ousia?: string; pneuma?: string }
 
 export interface HeroArt {
-  /** Full-scene paintings, sky to river, that replace the built-in landscape. */
+  /** Full paintings of the sky, one per theme; they replace the drawn ones. */
   backdrop: ArtPair & {
     /** CSS object-position: the part of the painting kept in view when the screen crops it. */
     focus?: string;
   };
-  /** The statue on the cliff. Its base should touch the bottom edge of the image. */
-  statue: ArtPair & {
-    /** false hides the statue and its cliff, for a backdrop painting that already shows them. */
-    show?: boolean;
-    /** Height of the statue image in scene units (the scene is 1600 wide). */
-    height?: number;
-    /** true if the image carries its own beam of light: the built-in beam is left out. */
-    includesBeam?: boolean;
-    /** Where the built-in beam starts, as a fraction of the image height from the top. */
-    beamFrom?: number;
-    /** false leaves out the built-in cliff under a statue image. */
-    cliff?: boolean;
-  };
-  /** The energy vortex beside the statue. It turns slowly and also switches the theme. */
-  vortex: ArtPair & { show?: boolean };
+  /** The two orbs of the theme switch: square, transparent, centred. */
+  vortex: ArtPair;
 }
 
 /** A slot after the build has looked for its files: a URL, or null to draw the built-in layer. */
 export interface ResolvedPair { ousia: string | null; pneuma: string | null }
 export interface ResolvedHeroArt {
   backdrop: ResolvedPair & { focus: string };
-  statue: ResolvedPair & { show: boolean; height: number; includesBeam: boolean; beamFrom: number; cliff: boolean };
-  vortex: ResolvedPair & { show: boolean };
+  vortex: ResolvedPair;
 }

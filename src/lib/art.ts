@@ -17,29 +17,18 @@ const BASE = process.env.BASE_PATH ?? "";
 function find(name?: string): string | null {
   if (!name) return null;
   const names = path.extname(name) ? [name] : EXTS.map((e) => name + e);
-  for (const file of names) {
-    const full = path.join(DIR, file);
-    if (!fs.existsSync(full)) continue;
-    const v = createHash("sha1").update(fs.readFileSync(full)).digest("hex").slice(0, 8);
-    return `${BASE}/art/${encodeURIComponent(file)}?v=${v}`;
-  }
-  return null;
+  const full = names.map((f) => path.join(DIR, f)).find((f) => fs.existsSync(f));
+  if (!full) return null;
+  const v = createHash("sha1").update(fs.readFileSync(full)).digest("hex").slice(0, 8);
+  return `${BASE}/art/${encodeURIComponent(path.basename(full))}?v=${v}`;
 }
 
 const pair = (p: ArtPair): ResolvedPair => ({ ousia: find(p.ousia), pneuma: find(p.pneuma) });
 
 export function resolveHeroArt(): ResolvedHeroArt {
-  const { backdrop, statue, vortex } = heroArt;
+  const { backdrop, vortex } = heroArt;
   return {
-    backdrop: { ...pair(backdrop), focus: backdrop.focus ?? "60% 100%" },
-    statue: {
-      ...pair(statue),
-      show: statue.show ?? true,
-      height: statue.height ?? 380,
-      includesBeam: statue.includesBeam ?? false,
-      beamFrom: statue.beamFrom ?? 0.04,
-      cliff: statue.cliff ?? true,
-    },
-    vortex: { ...pair(vortex), show: vortex.show ?? true },
+    backdrop: { ...pair(backdrop), focus: backdrop.focus ?? "50% 50%" },
+    vortex: pair(vortex),
   };
 }

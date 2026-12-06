@@ -16,7 +16,7 @@ Every word on the page lives in typed objects in `src/content/`. The shapes are 
 | File | What it holds |
 | --- | --- |
 | `site.ts` | Page title, nav, theme names (Ousia and Pneuma), footer and fan-art credit, `showTodos` switch |
-| `art.ts` | File names and placement for commissioned hero artwork (see below) |
+| `art.ts` | File names for optional hero artwork (see below) |
 | `profile.ts` | Name, location, summary, email, links, contact text |
 | `pipeline.ts` | The "How I ship" demo: stages, tooltips, log lines |
 | `projects.ts` | Project cards, including their diagrams and the failover walkthrough |
@@ -69,38 +69,30 @@ src/
 
 ## Theme
 
-- **Ousia and Pneuma.** Ousia (night, `data-theme="dark"`) is the default; Pneuma (day, `data-theme="light"`) is a click away. A saved choice wins on the next visit. Page palettes are CSS variables at the top of `src/app/globals.css`; the hero's own palette (sky, stone, water, beam, vortex) is at the top of `src/components/Hero.module.css`. Every colour fades over 600ms when the theme flips.
-- **Theme switches**: the pill at the right of the nav (crescent and "Ousia", or sun and "Pneuma"), and the energy vortex beside the statue.
-- **Hero** (`Hero.tsx`):
-  - `HeroScene.tsx` (geometry in `src/lib/fontaine.ts`): an original Belle Époque river city under snow-capped mountains. A round tower, a clock tower set to the visitor's time, a domed pavilion with a fan window, a glass-vaulted hall, a domed gallery with a fountain, a stone embankment, an arch bridge with lamps and the river. By night: midnight navy, twinkling stars, moonlit snow, amber windows and lamp reflections. By day: a clear sky warming to gold at the horizon, sunlit stone and a turquoise river.
-  - `Monument.tsx` (geometry in `src/lib/monument.ts`) and `Vortex.tsx`: the grassy cliff at the left, a stone pedestal with a gilded armillary sphere, the beam it sends into the sky (indigo by night, pale gold and cyan-white by day, narrowing to a point and fading as it rises, with a slow pulse), and the vortex (violet around a black core by night, champagne gold around a white star by day) that turns slowly and sheds motes of light.
-  - Layers drift a little with the pointer. Built from a fixed seed, so the server and browser draw the same picture.
-  - Kept light to run: the river's shimmer is three still drawings crossfaded by the compositor, stars twinkle in a few groups, and every hero animation pauses while the hero is scrolled out of view.
+- **Ousia and Pneuma.** Ousia (night, `data-theme="dark"`) is the default; Pneuma (day, `data-theme="light"`) is a click away. A saved choice wins on the next visit. Page palettes are CSS variables at the top of `src/app/globals.css`; the hero's own palette (sky, wisps, cloud sea, motes, text) is at the top of `src/components/Hero.module.css`. Every colour fades over 600ms when the theme flips.
+- **Theme switches**: the pill at the right of the nav (crescent and "Ousia", or sun and "Pneuma"), and the pair of orbs in the hero.
+- **Hero** (`Hero.tsx`): the name and intro on the left, the Ousia and Pneuma orbs on the right.
+  - `ThemeOrbs.tsx` (vortex art in `Vortex.tsx`): the two orbs set like a "69". Ousia is a violet vortex round a black core, Pneuma a champagne-gold vortex round a white star. Each trails a tail round the other. The orb for the current theme leads, high on the right; switching turns the pair half a turn so they trade places, and the figure looks the same either way up.
+  - `HeroScene.tsx` (geometry in `src/lib/sky.ts`): a simple sky for each theme. Ousia: midnight navy, a still star field with a few stars and sparkles that twinkle, faint violet nebula. Pneuma: a clear blue sky warming to gold low on the left, soft white wisps. Both: a sea of soft cloud along the bottom and motes of light drifting up.
+  - Everything that moves runs on the compositor (transforms and opacity of small elements), and the hero holds still while it is scrolled out of view.
 
 ### Commissioned artwork
 
-Each part of the hero can be replaced by a picture, one per theme. Put the files in `public/art/` with these names and push (the build picks them up; any slot without a file keeps the drawn version):
+The drawn sky and orbs can be replaced by pictures, one per theme. Put the files in `public/art/` with these names and push (the build picks them up; a slot without a file keeps the drawn version):
 
 | File | What it replaces | Notes |
 | --- | --- | --- |
-| `backdrop-ousia` / `backdrop-pneuma` | The whole landscape, sky to river | 16:9 or wider, at least 2400px wide. No statue or text in it. |
-| `statue-ousia` / `statue-pneuma` | The pedestal and sphere | Transparent background, base touching the bottom edge. The cliff stays under it. |
-| `vortex-ousia` / `vortex-pneuma` | The drawn vortex | Square, transparent, vortex centred. It turns slowly, so keep it round. |
+| `backdrop-ousia` / `backdrop-pneuma` | The drawn sky | 16:9 or wider, at least 2400px wide, nothing important near the edges. |
+| `vortex-ousia` / `vortex-pneuma` | The drawn orbs | Square, transparent, centred. They turn slowly, so keep them round. |
 
-Any of `.avif`, `.webp`, `.png`, `.jpg` or `.svg` works. Transparent images need real transparency: a grey checkerboard painted into the picture will show. Settings in `src/content/art.ts`:
-
-- `backdrop.focus`: which part of the painting stays in view when the screen crops it (CSS `object-position`).
-- `statue.height`: the statue's height in scene units (the scene is 1600 wide; 380 is about the drawn pedestal).
-- `statue.includesBeam`: `true` if your statue picture has its own beam of light; the drawn one is left out.
-- `statue.beamFrom`: where the drawn beam starts, as a fraction of the picture's height from the top.
-- `statue.cliff`: `false` leaves out the drawn cliff under your statue; `show: false` hides the statue entirely (for a backdrop that already has one).
+Any of `.avif`, `.webp`, `.png`, `.jpg` or `.svg` works. Transparent pictures need real transparency: a grey checkerboard painted into the picture will show. `backdrop.focus` in `src/content/art.ts` sets which part of a painting stays in view when the screen crops it (CSS `object-position`).
 
 - **Selected Work** (`WorkSection.tsx`): three hairline gears turning slowly behind the heading (`GearTrain.tsx`), cards with hairline borders and corner crosshairs, mono metrics that roll into place (`Odometer.tsx`), a hairline gauge (`Gauge.tsx`).
 - **Scroll conduit** (`ScrollConduit.tsx`, gear shapes in `src/lib/gear.ts`): a brass pipe down the left margin that fills with gold (Pneuma) or violet (Ousia) energy as you read. Each section title has a pair of meshed gears that turn with scroll, pulse when the energy arrives, then keep turning slowly. Wide screens only.
 - **Certifications** (`Certifications.tsx`, content in `src/content/certifications.ts`): two featured credentials as medals, the rest as lists, and an award.
 - **Newspaper tabs**: the security section prints as a broadsheet in `SecurityProgram.tsx`, with a day edition for Pneuma and a night edition for Ousia.
 - **Fonts** (all SIL Open Font License, bundled in `src/fonts`): Playfair Display for the name in the hero, Plus Jakarta Sans for headings and body, JetBrains Mono for metrics, tags and the deploy log, Libre Baskerville Bold for the newspaper headlines, UnifrakturMaguntia and Old Standard TT for the newspaper.
-- **Reduced motion** is respected everywhere: the scene and gears stand still, the vortex does not turn, the beam does not pulse, no motes rise, and counters show their values. Theme colours still fade.
+- **Reduced motion** is respected everywhere: the sky and gears stand still, the orbs do not turn and swap places without turning, no motes rise, and counters show their values. Theme colours still fade.
 - **Credit**: the footer notes that the artwork and the Ousia/Pneuma motif are fan-made, inspired by Genshin Impact by HoYoverse (`fanNote` in `site.ts`).
 
 ## Styling

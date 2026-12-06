@@ -1,13 +1,12 @@
 "use client";
 
-import type { ResolvedPair } from "@/types/content";
-import s from "./Monument.module.css";
+import s from "./ThemeOrbs.module.css";
 
 /*
- * The energy vortex beside the statue. Ousia: violet arms around a black core.
- * Pneuma: champagne-gold arms around a white star. Both turn slowly; the one
- * for the current theme is shown, and the switch swirls one into the other.
- * A commissioned picture for a theme takes the place of its drawn vortex.
+ * The two energy vortices of the theme switch. Ousia: violet arms around a black
+ * core. Pneuma: champagne-gold arms around a white star. Both turn slowly. A
+ * commissioned picture (public/art/vortex-ousia, vortex-pneuma) takes the place
+ * of a drawn one.
  */
 
 const q = (v: number) => Math.round(v * 10) / 10;
@@ -142,29 +141,16 @@ function PneumaDrawn() {
   );
 }
 
-/** One theme's vortex: the commissioned picture if there is one, otherwise the drawn one. */
-function Face({ tone, src }: { tone: "ousia" | "pneuma"; src: string | null }) {
-  return (
-    <span className={`${s.vxFace} ${tone === "ousia" ? s.forOusia : s.forPneuma}`}>
-      {src ? (
-        <span className={tone === "ousia" ? s.vxSpinOusia : s.vxSpinPneuma}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
-          <img src={src} alt="" className={s.vxImg} decoding="async" />
-        </span>
-      ) : tone === "ousia" ? (
-        <OusiaDrawn />
-      ) : (
-        <PneumaDrawn />
-      )}
-    </span>
-  );
-}
-
-export function VortexArt({ art }: { art: ResolvedPair }) {
-  return (
-    <>
-      <Face tone="ousia" src={art.ousia} />
-      <Face tone="pneuma" src={art.pneuma} />
-    </>
-  );
+/** One vortex: the commissioned picture if there is one, otherwise the drawn one. */
+export function VortexOrb({ tone, src }: { tone: "ousia" | "pneuma"; src: string | null }) {
+  const spin = tone === "ousia" ? s.vxSpinOusia : s.vxSpinPneuma;
+  if (src) {
+    return (
+      <span className={spin}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
+        <img src={src} alt="" className={s.vxImg} decoding="async" />
+      </span>
+    );
+  }
+  return tone === "ousia" ? <OusiaDrawn /> : <PneumaDrawn />;
 }

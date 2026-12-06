@@ -12,16 +12,9 @@
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-/* Hero light: registered as colours so the beam, its bloom and the motes fade
-   between Ousia and Pneuma instead of snapping (see Hero.module.css) */
-@property --beam-core { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
-@property --beam-mid { syntax: "<color>"; inherits: true; initial-value: #4a86ff; }
-@property --beam-edge { syntax: "<color>"; inherits: true; initial-value: #4b3be0; }
-@property --bloom { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --mote { syntax: "<color>"; inherits: true; initial-value: #b69dff; }
+/* Hero motes: registered as colours so they fade between Ousia and Pneuma instead of snapping */
+@property --mote { syntax: "<color>"; inherits: true; initial-value: #b9a8ff; }
 @property --mote-glow { syntax: "<color>"; inherits: true; initial-value: #6a3bd8; }
-@property --fly { syntax: "<color>"; inherits: true; initial-value: #a9c8ff; }
-@property --fly-glow { syntax: "<color>"; inherits: true; initial-value: #5a6cff; }
 
 /* =====================================================================
    Theme tokens.
