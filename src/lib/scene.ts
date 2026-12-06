@@ -1,14 +1,15 @@
 /**
  * Geometry for the hero scene: a lake city at the foot of the mountains,
  * drawn as flat layered shapes. An original composition: a glass-vaulted
- * palace across the water, limestone blocks with mansard roofs and blue domes
- * on stone terraces, a clock tower and an iron radio mast, an observatory on a
- * headland, an elevated aqueduct with a pod line and a waterfall, a waterworks
- * tower, and a lakeside promenade with ornate lamps, a tiered fountain and people.
+ * hall across turquoise water, a snow-capped massif with alpine meadows and
+ * pines, limestone blocks with mansard roofs and blue domes on a green hill, a
+ * clock tower and an iron radio mast, a monument on the headland sending a beam
+ * of light into the sky, a curved water bridge with a tram, a waterworks tower,
+ * and a lakeside promenade with ornate lamps, lavender, a fountain and people.
  *
  * The main building is an original Art Deco civic hall with a stepped tower.
  *
- * Coordinates live in a 1600 × 900 box. The scene shows y 300–900; the sky
+ * Coordinates live in a 1600 × 900 box. The scene shows y 210–900; the sky
  * above it is the hero's own. Mountains, shore, lake and promenade carry on
  * from x -600 to 2200 for screens wider than the box. The far shore meets the lake at y 660, the lake
  * runs to 816, then the promenade. Built once from a fixed seed so the server
@@ -17,7 +18,7 @@
 
 export const W = 1600;
 export const H = 900;
-export const TOP = 300;
+export const TOP = 210;
 export const SHORE = 660;
 export const LAKE_END = 816;
 export const FLOOR = 844;
@@ -77,6 +78,57 @@ const MID: Pt[] = [
   [1080, 606], [1180, 592], [1260, 568], [1340, 550], [1420, 576], [1500, 558], [1580, 582], [1660, 566],
   [1760, 590], [1850, 556], [1950, 584], [2050, 560], [2150, 586], [2200, 574],
 ];
+
+/** The great massif in the middle distance: three sharp peaks over lower shoulders. */
+const MASSIF: Pt[] = [
+  [360, 640], [430, 560], [500, 506], [560, 404], [604, 438], [650, 330], [700, 376], [760, 238], [800, 302],
+  [842, 270], [884, 290], [932, 362], [980, 346], [1040, 424], [1110, 488], [1200, 640],
+];
+
+/** Height of a ridge line at x, read off its points. */
+function lineY(pts: readonly Pt[], x: number): number {
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = at(pts, i - 1);
+    const [x1, y1] = at(pts, i);
+    if (x <= x1) return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
+  }
+  return at(pts, pts.length - 1)[1];
+}
+
+/** Gullies running down from each summit. */
+function crags(pts: readonly Pt[]): string {
+  return summits(pts)
+    .map(({ p: [x, y] }) => {
+      const h = SHORE - y;
+      return `M${x} ${y + 6} L${n(x - 8)} ${n(y + h * 0.22)} L${n(x - 4)} ${n(y + h * 0.38)} M${n(x + 6)} ${n(y + h * 0.12)} L${n(x + 16)} ${n(y + h * 0.3)} L${n(x + 12)} ${n(y + h * 0.46)}`;
+    })
+    .join(" ");
+}
+
+/** An alpine meadow: a band with a rolling top edge, clipped to the mountain it covers. */
+function meadow(x0: number, x1: number, top: number, amp: number): string {
+  let d = `M${x0} ${SHORE}`;
+  for (let x = x0; x <= x1; x += 16) d += ` L${x} ${n(top + amp * Math.sin(x * 0.021) + amp * 0.6 * Math.sin(x * 0.057 + 1.3))}`;
+  return `${d} L${x1} ${SHORE} Z`;
+}
+
+/** Pines: dark two-tier cones with a sunlit left half. */
+function pines(rand: Rand, count: number, xs: [number, number], ground: (x: number) => number, depth: [number, number], size: [number, number]) {
+  let dark = "";
+  let lit = "";
+  const trees: Array<[number, number, number]> = [];
+  for (let i = 0; i < count; i++) {
+    const x = xs[0] + rand() * (xs[1] - xs[0]);
+    const y = ground(x) + depth[0] + rand() * (depth[1] - depth[0]);
+    trees.push([n(x), n(y), n(size[0] + rand() * (size[1] - size[0]))]);
+  }
+  trees.sort((a, b) => a[1] - b[1]);
+  for (const [x, y, h] of trees) {
+    dark += ` M${x} ${n(y - h)} L${n(x + h * 0.3)} ${n(y - h * 0.48)} L${n(x + h * 0.17)} ${n(y - h * 0.48)} L${n(x + h * 0.38)} ${y} L${n(x - h * 0.38)} ${y} L${n(x - h * 0.17)} ${n(y - h * 0.48)} L${n(x - h * 0.3)} ${n(y - h * 0.48)} Z`;
+    lit += ` M${x} ${n(y - h)} L${n(x - h * 0.3)} ${n(y - h * 0.48)} L${n(x - h * 0.17)} ${n(y - h * 0.48)} L${n(x - h * 0.38)} ${y} L${x} ${y} Z`;
+  }
+  return { dark: dark.trim(), lit: lit.trim() };
+}
 
 function range(pts: readonly Pt[]): string {
   const first = at(pts, 0);
@@ -221,6 +273,13 @@ function palace() {
   gold.push(`M${c - 3} 440 L${c} 414 L${c + 3} 440 Z`);
 
   const pennants = `M${c - 172 - 13} 538 l10 3 l-10 3 Z M${c + 172 + 13} 538 l10 3 l-10 3 Z`;
+  // A row of lit fountain jets along the front of the plinth
+  let jets = "";
+  for (let k = -6; k <= 6; k++) {
+    if (Math.abs(k) < 2) continue;
+    const x = c + k * 24;
+    jets += ` M${x} 646 V${626 - (k % 2 === 0 ? 8 : 0)}`;
+  }
   return {
     walls: walls.join(" "),
     shade: shade.join(" "),
@@ -230,6 +289,7 @@ function palace() {
     trims: trims.join(" "),
     gold: gold.join(" "),
     pennants,
+    jets: jets.trim(),
     lamps: [{ x: c - 120, y: 522 }, { x: c + 120, y: 522 }],
     star: { x: c, y: 411 },
   };
@@ -393,50 +453,91 @@ function distantCity(rand: Rand) {
   return { walls: walls.trim(), roofs: roofs.trim(), lit: lit.trim() };
 }
 
-/* ---------------- Observatory on the headland ---------------- */
+/* ---------------- Monument on the headland ---------------- */
 
-function observatory() {
+/** A column on a stepped base, crowned with a gilded armillary sphere that sends a beam of light up. */
+function monument() {
+  const x = 109;
   return {
     rock: `M8 ${SHORE} L30 646 L52 636 L70 616 L84 604 H134 L150 614 L172 628 L200 640 L232 652 L250 ${SHORE} Z`,
     rockLit: "M30 646 L52 636 L70 616 L84 604 H100 L86 622 L64 640 L44 652 Z",
-    body: "M88 604 V580 H130 V604 Z",
-    dome: "M84 580 A25 25 0 0 1 134 580 Z",
-    slit: "M106 557 H112 V580 H106 Z",
-    scope: "M109 571 L137 547",
-    mast: "M109 556 V546",
-    windows: "M94 588 h6 v9 h-6 Z M118 588 h6 v9 h-6 Z",
-    beacon: { x: 109, y: 544 },
+    grass: "M84 604 H134 L150 614 L160 621 Q120 612 84 610 L70 616 Z",
+    base: `M${x - 22} 606 V598 H${x + 22} V606 Z M${x - 15} 598 V591 H${x + 15} V598 Z`,
+    column: `M${x - 6.5} 591 L${x - 5} 528 H${x + 5} L${x + 6.5} 591 Z M${x - 9} 528 V523 H${x + 9} V528 Z M${x - 7} 595 h14 v-1.5 h-14 Z`,
+    flutes: `M${x - 2.2} 589 V531 M${x + 2.2} 589 V531`,
+    sphere: { x, y: 510, r: 10 },
+    beam: { x, y: 512 },
   };
 }
 
-/* ---------------- Elevated aqueduct with the pod line and a waterfall ---------------- */
+/* ---------------- Curved water bridge with a tram ---------------- */
 
-/** One row of arches: a band from `top` to `bottom` with round-headed openings cut from its foot. */
-function arcade(x0: number, x1: number, top: number, bottom: number, R: number, pier: number) {
-  const spring = bottom - (bottom - top) * 0.35;
-  const openings: Array<[number, number]> = [];
-  for (let x = x0 + pier; x + 2 * R <= x1 - pier; x += pier + 2 * R) openings.push([x, x + 2 * R]);
-  let d = `M${x0} ${bottom} V${top} H${x1} V${bottom}`;
-  for (const [l, r] of [...openings].reverse()) d += ` H${n(r)} V${n(spring)} A${R} ${R} 0 0 0 ${n(l)} ${n(spring)} V${bottom}`;
-  return `${d} H${x0} Z`;
-}
-
-function aqueduct() {
-  const x0 = 244;
-  const x1 = 826;
-  const fall = 568;
+function bridge() {
+  const [ax, ay] = [-90, 768];
+  const [cx, cy] = [420, 636];
+  const [bx, by] = [836, 610];
+  const B = (t: number): [number, number] => [
+    (1 - t) ** 2 * ax + 2 * (1 - t) * t * cx + t * t * bx,
+    (1 - t) ** 2 * ay + 2 * (1 - t) * t * cy + t * t * by,
+  ];
+  const thick = (t: number) => 26 - 20 * t;
+  const PIERS = [0.02, 0.17, 0.32, 0.47, 0.62, 0.77, 0.9];
+  /** 0 at a pier, 1 at mid-span: the underside arches up between piers. */
+  const span = (t: number) => {
+    for (let i = 1; i < PIERS.length; i++) {
+      const a = PIERS[i - 1] as number;
+      const b = PIERS[i] as number;
+      if (t <= b) return Math.sin((Math.PI * Math.max(0, t - a)) / (b - a));
+    }
+    return Math.sin((Math.PI * (t - 0.9)) / 0.13);
+  };
+  const N = 96;
+  const top: string[] = [];
+  const bottom: string[] = [];
+  const rail: string[] = [];
+  const channel: string[] = [];
+  let posts = "";
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const [x, y] = B(t);
+    const d = thick(t);
+    const arch = (16 - 11 * t) * (1 - span(t));
+    top.push(`${n(x)} ${n(y)}`);
+    bottom.push(`${n(x)} ${n(y + d * 0.55 + arch)}`);
+    rail.push(`${n(x)} ${n(y - d * 0.4)}`);
+    channel.push(`${n(x)} ${n(y + d * 0.14)}`);
+    if (i % 3 === 0) posts += ` M${n(x)} ${n(y - d * 0.4)} V${n(y)}`;
+  }
+  const deck = `M${top.join(" L")} L${[...bottom].reverse().join(" L")} Z`;
+  const band = `M${top.join(" L")} L${channel.slice().reverse().join(" L")} Z`;
+  let piers = "";
+  let pierShadows = "";
+  for (const t of PIERS.slice(1)) {
+    const [x, y] = B(t);
+    const d = thick(t);
+    const w = 13 - 9 * t;
+    const head = y + d * 0.55 + (16 - 11 * t);
+    const foot = 808 - 142 * t;
+    piers += ` M${n(x - w / 2)} ${n(foot)} V${n(head)} H${n(x + w / 2)} V${n(foot)} Z M${n(x - w * 0.85)} ${n(foot)} h${n(w * 1.7)} v${n(-3 + 2 * t)} h${n(-w * 1.7)} Z`;
+    pierShadows += ` M${n(x - w / 2)} ${n(foot)} V${n(foot + (foot - head) * 0.45)} H${n(x + w / 2)} V${n(foot)} Z`;
+  }
+  // Lamps along the rail
+  const lamps = [0.12, 0.27, 0.42, 0.57, 0.72, 0.86].map((t) => {
+    const [x, y] = B(t);
+    const d = thick(t);
+    return { x: n(x), y: n(y - d * 0.4), h: n(14 - 9 * t) };
+  });
   return {
-    lower: arcade(x0, x1, 624, SHORE, 13, 12),
-    upper: arcade(x0, x1, 600, 624, 6.5, 6),
-    cornice: `M${x0 - 3} 624 H${x1 + 3} V627 H${x0 - 3} Z M${x0 - 3} 596 H${x1 + 3} V600 H${x0 - 3} Z`,
-    channel: `M${x0} 598 H${x1}`,
-    // A spout lets water fall from the channel into the lake
-    spout: `M${fall - 7} 600 H${fall + 7} V605 H${fall - 7} Z`,
-    falls: `M${fall - 4} 605 V${SHORE} M${fall} 605 V${SHORE} M${fall + 4} 605 V${SHORE}`,
-    sheet: `M${fall - 5.5} 605 H${fall + 5.5} V${SHORE} H${fall - 5.5} Z`,
-    foam: { cx: fall, cy: SHORE - 1, rx: 13, ry: 3 },
-    x0,
-    x1,
+    deck,
+    band,
+    rail: `M${rail.join(" L")}`,
+    posts: posts.trim(),
+    channel: `M${channel.join(" L")}`,
+    piers: piers.trim(),
+    pierShadows: pierShadows.trim(),
+    lamps,
+    /** The tram's route along the channel */
+    route: `M${channel.slice(4, -6).join(" L")}`,
   };
 }
 
@@ -509,8 +610,22 @@ function buildScene() {
     farLit: litFaces(FAR),
     snow: snow(FAR, 446),
     farRims: rims(FAR),
+    massif: range(MASSIF),
+    massifLit: litFaces(MASSIF),
+    massifSnow: snow(MASSIF, 420),
+    massifCrags: crags(MASSIF),
+    massifMeadow: meadow(360, 1200, 486, 22),
+    massifPines: pines(r, 46, [430, 1140], (x) => Math.max(lineY(MASSIF, x), 486 + 22), [14, 120], [9, 16]),
     mid: range(MID),
     midLit: litFaces(MID),
+    midPines: pines(r, 70, [X0 + 40, X1 - 40], (x) => lineY(MID, x), [8, 50], [8, 14]),
+    shorePines: pines(r, 60, [X0 + 20, X1 - 20], () => 640, [0, 12], [10, 18]),
+    hillPines: pines(r, 34, [1300, X1 - 20], (x) => hillY(x), [10, 46], [9, 15]),
+    beach: (() => {
+      let d = `M${X0} ${SHORE} V655`;
+      for (let x = X0; x <= X1; x += 40) d += ` Q${x + 20} ${n(651 + 3 * Math.sin(x * 0.013))} ${x + 40} 655`;
+      return `${d} V${SHORE} Z`;
+    })(),
     midRims: rims(MID),
     bank: puffs(r, X1 - X0, 34).map((p) => ({ ...p, cx: n(p.cx + (X0 + X1) / 2) })),
     // Mist lies in separate banks along the foot of the far range
@@ -523,8 +638,8 @@ function buildScene() {
     city: distantCity(r),
     waterfront: waterfront(r),
     town: town(r),
-    observatory: observatory(),
-    aqueduct: aqueduct(),
+    monument: monument(),
+    bridge: bridge(),
     promenade: promenade(),
     stars,
     sparkles,

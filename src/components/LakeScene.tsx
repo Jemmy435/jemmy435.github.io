@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
 import { H, LAKE_END, SHORE, TOP, W, X0, X1, scene, type Block, type Cloud } from "@/lib/scene";
 import s from "./LakeScene.module.css";
 
@@ -64,6 +64,70 @@ function Sky() {
   );
 }
 
+/** Column with a gilded armillary sphere; a beam of light rises from it into the sky. */
+function Monument({ mirror }: { mirror: boolean }) {
+  const m = scene.monument;
+  const { x, y, r } = m.sphere;
+  return (
+    <g>
+      <rect x={m.beam.x - 30} y={-500} width="60" height={m.beam.y + 500} fill="url(#ls-beam-soft)" className={s.beam} />
+      <rect x={m.beam.x - 8} y={-500} width="16" height={m.beam.y + 500} fill="url(#ls-beam)" className={`${s.beam} ${mirror ? "" : s.beamPulse}`} />
+      <path d={m.base} className={s.pedestal} />
+      <path d={m.column} className={s.pedestal} />
+      <path d={m.flutes} className={s.ledge} />
+      <circle cx={x} cy={y} r={r + 6} fill="url(#ls-orb-glow)" className={s.sphereGlow} />
+      <g className={s.sphere}>
+        <circle cx={x} cy={y} r={r} />
+        <ellipse cx={x} cy={y} rx={r} ry={r * 0.38} transform={`rotate(-28 ${x} ${y})`} />
+        <ellipse cx={x} cy={y} rx={r} ry={r * 0.38} transform={`rotate(28 ${x} ${y})`} />
+        <path d={`M${x} ${y - r - 4} V${y + r + 3}`} />
+      </g>
+      <path d={star(x, y, 4.2, 0.2)} className={s.finial} />
+    </g>
+  );
+}
+
+/** The curved water bridge over the lake, with its tram. */
+function Bridge({ moving }: { moving: boolean }) {
+  const b = scene.bridge;
+  const tram = (
+    <g>
+      <path d="M-15 -6 H13 Q18 -6 18 -1 V3 H-17 V-3 Q-17 -6 -15 -6 Z" className={s.tram} />
+      <path d="M-12 -4 h5 v3.5 h-5 Z M-5 -4 h5 v3.5 h-5 Z M2 -4 h5 v3.5 h-5 Z M9 -4 h5 v3.5 h-5 Z" className={s.tramWindow} />
+      <circle cx="16.5" cy="0.5" r="1.2" className={s.podLight} />
+    </g>
+  );
+  return (
+    <g>
+      <path d={b.pierShadows} className={s.pierShadow} />
+      <path d={b.piers} className={s.wall} />
+      <path d={b.deck} className={s.wall} />
+      <path d={b.deck} className={s.deckShade} />
+      <path d={b.band} className={s.wall} />
+      <path d={b.channel} className={s.bridgeWater} />
+      <path d={b.posts} className={s.railPosts} />
+      <path d={b.rail} className={s.railLine} />
+      {b.lamps.map((l) => (
+        <g key={l.x}>
+          <circle cx={l.x} cy={l.y - l.h} r={l.h * 0.9} fill="url(#ls-halo)" className={s.halo} />
+          <path d={`M${l.x} ${l.y} V${l.y - l.h}`} className={s.railLine} />
+          <circle cx={l.x} cy={l.y - l.h} r={Math.max(1.2, l.h * 0.16)} className={s.globe} />
+        </g>
+      ))}
+      {moving ? (
+        <g>
+          {tram}
+          <animateMotion dur="24s" repeatCount="indefinite" path={b.route} rotate="auto" />
+          <animateTransform attributeName="transform" type="scale" values="1.45;0.5" dur="24s" repeatCount="indefinite" additive="sum" />
+          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.06;0.9;1" dur="24s" repeatCount="indefinite" />
+        </g>
+      ) : (
+        <g transform="translate(300 664) rotate(-11) scale(1.05)">{tram}</g>
+      )}
+    </g>
+  );
+}
+
 /** Limestone blocks: walls, mansard roofs, blue domes, cornices and windows that light up at night. */
 function Blocks({ b, mirror }: { b: Block; mirror: boolean }) {
   return (
@@ -84,7 +148,7 @@ function Blocks({ b, mirror }: { b: Block; mirror: boolean }) {
 
 /** The far shore: headland, aqueduct, palace, waterfront and the town on its terraces. Drawn twice: once upright, once in the lake. */
 function Shore({ mirror = false }: { mirror?: boolean }) {
-  const { palace: p, waterfront: wf, town: t, observatory: o, aqueduct: a, city } = scene;
+  const { palace: p, waterfront: wf, town: t, monument: m, city } = scene;
   return (
     <g>
       <path d={scene.trees} className={s.trees} />
@@ -93,32 +157,15 @@ function Shore({ mirror = false }: { mirror?: boolean }) {
       <path d={city.roofs} className={s.cityRoof} />
       <path d={city.lit} className={s.cityLit} />
       <path d={scene.treesFront} className={s.treesFront} />
+      <path d={scene.shorePines.dark} className={s.pine} />
+      <path d={scene.shorePines.lit} className={s.pineLit} />
+      <path d={scene.beach} className={s.beach} />
 
-      {/* Headland with the observatory */}
-      <path d={o.rock} className={s.rock} />
-      <path d={o.rockLit} className={s.rockLit} />
-      <path d={o.body} className={s.wall} />
-      <path d={o.dome} className={s.roof} />
-      <path d={o.slit} className={s.slit} />
-      <path d={`${o.scope} ${o.mast}`} className={s.iron} />
-      <path d={o.windows} className={s.window} />
-      <path d={o.windows} className={s.lit} />
-      <circle cx={o.beacon.x} cy={o.beacon.y} r="2" className={s.beacon} />
-
-      {/* Elevated aqueduct: two tiers of arches, the hydro channel, the pod line and a waterfall */}
-      <path d={a.lower} className={s.wall} />
-      <path d={a.upper} className={s.wall} />
-      <path d={a.cornice} className={s.wallShade} />
-      <path d={a.channel} className={s.channel} />
-      <path d={a.sheet} className={s.sheet} />
-      <path d={a.falls} className={s.falls} />
-      <ellipse {...a.foam} className={s.foam} />
-      <path d={a.spout} className={s.wallShade} />
-      <g className={s.pod}>
-        <path d="M6 584 H50 A6 6 0 0 1 50 596 H6 A6 6 0 0 1 6 584 Z" className={s.podBody} />
-        <path d="M11 587 h6 v5 h-6 Z M21 587 h6 v5 h-6 Z M31 587 h6 v5 h-6 Z M41 587 h6 v5 h-6 Z" className={s.podWindow} />
-        <circle cx="2.5" cy="590" r="1.4" className={s.podLight} />
-      </g>
+      {/* Headland with the monument and its beam of light */}
+      <path d={m.rock} className={s.rock} />
+      <path d={m.rockLit} className={s.rockLit} />
+      <path d={m.grass} className={s.meadow} />
+      <Monument mirror={mirror} />
 
       {/* Waterworks tower and waterfront blocks */}
       <Blocks b={wf} mirror={mirror} />
@@ -139,6 +186,7 @@ function Shore({ mirror = false }: { mirror?: boolean }) {
       <path d={p.trims} className={s.trim} />
       <path d={p.gold} className={s.pennant} />
       <path d={p.pennants} className={s.pennant} />
+      <path d={p.jets} className={s.hallJet} />
       {p.lamps.map((l) => (
         <g key={l.x}>
           <circle cx={l.x} cy={l.y} r="14" fill="url(#ls-halo)" className={s.halo} />
@@ -150,6 +198,8 @@ function Shore({ mirror = false }: { mirror?: boolean }) {
       {/* The town on its stone terraces: clock tower and iron mast */}
       <path d={t.hill} className={s.terrace} />
       <path d={t.ledges} className={s.ledge} />
+      <path d={scene.hillPines.dark} className={s.pine} />
+      <path d={scene.hillPines.lit} className={s.pineLit} />
       <path d={t.quay} className={s.quay} />
       <path d={t.quayArches} className={s.door} />
       <Blocks b={t} mirror={mirror} />
@@ -169,7 +219,7 @@ function Shore({ mirror = false }: { mirror?: boolean }) {
   );
 }
 
-function Lake() {
+function Lake({ moving }: { moving: boolean }) {
   return (
     <g>
       <rect x={X0} y={SHORE} width={X1 - X0} height={LAKE_END - SHORE} fill="url(#ls-lake)" className={s.lake} />
@@ -180,12 +230,15 @@ function Lake() {
         </g>
       </g>
       <rect x={X0} y={SHORE} width={X1 - X0} height={LAKE_END - SHORE} fill="url(#ls-depth)" />
+      <rect x={X0} y={SHORE} width={X1 - X0} height="22" fill="url(#ls-shallow)" />
       <rect x={X0} y={SHORE} width={X1 - X0} height="3" className={s.haze} />
       <g className={s.shimmer}>
         {scene.shimmer.map((g, i) => (
           <path key={i} d={`M${g.x} ${g.y} h${g.w}`} style={vars({ "--dur": `${g.dur}s`, "--delay": `${g.delay}s` })} />
         ))}
       </g>
+
+      <Bridge moving={moving} />
 
       {/* A sailboat at anchor and the ferry crossing */}
       <g transform="translate(1452 714)">
@@ -324,8 +377,20 @@ function Promenade() {
   );
 }
 
+const REDUCE = "(prefers-reduced-motion: reduce)";
+const onMotionChange = (cb: () => void) => {
+  const mq = matchMedia(REDUCE);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+/** True once we know motion is welcome; false on the server and for reduced motion. */
+function useMotion() {
+  return useSyncExternalStore(onMotionChange, () => !matchMedia(REDUCE).matches, () => false);
+}
+
 export function LakeScene() {
   const svg = useRef<SVGSVGElement>(null);
+  const moving = useMotion();
 
   // The clock shows the visitor's local time
   useEffect(() => {
@@ -417,6 +482,27 @@ export function LakeScene() {
             <stop offset="0" stopColor="#67e8f9" stopOpacity="0.32" />
             <stop offset="1" stopColor="#67e8f9" stopOpacity="0" />
           </radialGradient>
+          <clipPath id="ls-massif">
+            <path d={scene.massif} />
+          </clipPath>
+          <linearGradient id="ls-beam" x1="0" y1="-500" x2="0" y2="512" gradientUnits="userSpaceOnUse">
+            <stop offset="0" className={s.beamTop} />
+            <stop offset="0.75" className={s.beamMid} />
+            <stop offset="1" className={s.beamLow} />
+          </linearGradient>
+          <linearGradient id="ls-beam-soft" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" className={s.beamEdge} />
+            <stop offset="0.5" className={s.beamSoft} />
+            <stop offset="1" className={s.beamEdge} />
+          </linearGradient>
+          <radialGradient id="ls-orb-glow">
+            <stop offset="0" stopColor="#bff8ff" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#bff8ff" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="ls-shallow" x1="0" y1={SHORE} x2="0" y2={SHORE + 22} gradientUnits="userSpaceOnUse">
+            <stop offset="0" className={s.shallowTop} />
+            <stop offset="1" className={s.shallowEnd} />
+          </linearGradient>
           <clipPath id="ls-lake-clip">
             <rect x={X0} y={SHORE} width={X1 - X0} height={LAKE_END - SHORE} />
           </clipPath>
@@ -435,6 +521,19 @@ export function LakeScene() {
           <path d={scene.farRims} className={s.rim} />
         </g>
 
+        {/* The great massif: rock, snow, gullies, then meadows and pines on its lower slopes */}
+        <g className={s.layer} style={vars({ "--depth": "-4px" })}>
+          <path d={scene.massif} className={s.massif} />
+          <path d={scene.massifLit} className={s.massifLit} />
+          <path d={scene.massifSnow} className={s.snow} />
+          <path d={scene.massifCrags} className={s.crag} />
+          <g clipPath="url(#ls-massif)">
+            <path d={scene.massifMeadow} className={s.meadow} />
+            <path d={scene.massifPines.dark} className={s.pine} />
+            <path d={scene.massifPines.lit} className={s.pineLit} />
+          </g>
+        </g>
+
         {/* Mist, then the nearer range */}
         <g className={s.layer} style={vars({ "--depth": "-5px" })}>
           <g transform="translate(0 560)" fill="url(#ls-bank)" className={s.mist}>
@@ -443,11 +542,13 @@ export function LakeScene() {
           <path d={scene.mid} className={s.mid} />
           <path d={scene.midLit} className={s.midLit} />
           <path d={scene.midRims} className={s.rim} />
+          <path d={scene.midPines.dark} className={s.pine} />
+          <path d={scene.midPines.lit} className={s.pineLit} />
         </g>
 
         <g className={s.layer} style={vars({ "--depth": "-8px" })}>
           <Shore />
-          <Lake />
+          <Lake moving={moving} />
         </g>
 
         <g className={s.layer} style={vars({ "--depth": "-14px" })}>

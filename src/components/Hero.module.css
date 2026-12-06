@@ -14,7 +14,7 @@
   margin-top: -68px;
   min-height: clamp(708px, 100svh, 1068px);
   padding-top: calc(68px + var(--pad));
-  background: linear-gradient(180deg, #b2cfe8 0%, #cde0ee 38%, #e6eef1 66%, #f1eee6 100%);
+  background: linear-gradient(180deg, #3f8fe2 0%, #6db4ec 26%, #a9d6f4 50%, #d8eefa 72%, #eef6f4 100%);
 }
 /* Night sky, faded in over the day sky */
 .hero::before {
