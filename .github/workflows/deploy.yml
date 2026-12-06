@@ -9,6 +9,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: pages
@@ -53,5 +54,22 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # While Settings > Pages > Source is "Deploy from a branch", GitHub also runs its
+      # own "pages build and deployment" on every push, which publishes the raw
+      # repository. Let it finish first so the built site is always the last deploy.
+      # With the source set to "GitHub Actions" that run no longer exists and this passes at once.
+      - name: Wait for GitHub's branch deployment of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 60); do
+            pending=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=50" \
+              --jq '[.workflow_runs[] | select(.name == "pages build and deployment" and .status != "completed")] | length')
+            if [ "${pending:-0}" = "0" ]; then exit 0; fi
+            echo "Branch deployment still running; waiting"
+            sleep 5
+          done
+          echo "Still running after 5 minutes; deploying anyway"
+
       - id: deployment
         uses: actions/deploy-pages@v5

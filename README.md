@@ -64,7 +64,7 @@ src/
 ## Deploy
 
 1. Push to a repo named `<your-username>.github.io` (or any repo name).
-2. Repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Repo **Settings → Pages → Build and deployment → Source: GitHub Actions**. Left on "Deploy from a branch", GitHub also runs its own "pages build and deployment" on every push, which publishes the raw repository instead of the built site; the deploy job waits for that run to finish so the built site still lands last, but switching the source removes the race.
 3. Push to `main`. `.github/workflows/deploy.yml` type-checks, lints, builds and deploys. It sets the base path for project repos automatically.
 
 ## Theme
