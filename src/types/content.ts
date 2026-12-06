@@ -56,6 +56,18 @@ export interface Profile {
 
 export interface SectionHead { id: string; title: string; intro: string }
 
+/* ---------- Certifications ---------- */
+
+export interface Credential { name: string; issuer: string; /** Public badge or verification page */ href?: string }
+export interface CredentialGroup { title: string; items: Credential[] }
+export interface Award { name: string; event: string; issuer: string }
+export interface Certifications extends SectionHead {
+  /** Shown large, first */
+  featured: Credential[];
+  groups: CredentialGroup[];
+  award?: Award;
+}
+
 /* ---------- Pipeline demo ---------- */
 
 export type LogTone = "cmd" | "dim" | "tag" | "ok";
@@ -184,7 +196,10 @@ export interface SecurityProgram extends SectionHead {
 
 /* ---------- Experience and skills ---------- */
 
-export interface Job { when: Txt; duration?: Txt; title: Txt; org: Txt; points: string[] }
+/** A role held at the same place as its job entry, shown under it in order. */
+export interface Role { title: Txt; points: string[] }
+/** One entry on the timeline. With `roles`, `title` names the employer and each role lists its own points. */
+export interface Job { when: Txt; duration?: Txt; title: Txt; org: Txt; points: string[]; roles?: Role[] }
 
 export type SkillLevel = "prod" | "learn";
 export interface Skill { name: Txt; level: SkillLevel }

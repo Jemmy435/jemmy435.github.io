@@ -59,7 +59,12 @@ export function Nav() {
     <header className={s.nav} data-scrolled={scrolled} data-open={open}>
       <div className={`wrap ${s.inner}`}>
         <a className={s.brand} href="#top" aria-label="Back to top">
-          <span className={`display ${s.seal}`} aria-hidden="true"><T v={profile.initials} /></span>
+          {/* The site's water-drop mark, the same as the browser tab icon */}
+          <svg className={s.seal} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <circle cx="32" cy="32" r="29" fill="#0a2238" stroke="#b08a3e" strokeWidth="3" />
+            <path d="M32 14c6 7.6 9 12.6 9 16.8a9 9 0 0 1-18 0C23 26.6 26 21.6 32 14z" fill="#58d0da" />
+            <path d="M19 46h26" stroke="#b08a3e" strokeWidth="2.5" strokeLinecap="round" />
+          </svg>
           <span className={s.brandName}><T v={profile.name} /></span>
         </a>
         <nav aria-label="Sections">

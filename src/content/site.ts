@@ -9,6 +9,7 @@ export const site: SiteConfig = {
     { id: "work", label: "Work" },
     { id: "security", label: "Security" },
     { id: "experience", label: "Experience" },
+    { id: "certifications", label: "Certifications" },
     { id: "skills", label: "Skills" },
     { id: "contact", label: "Contact" },
   ],

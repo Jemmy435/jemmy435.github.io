@@ -21,6 +21,14 @@
 .org { margin-top: 0.2rem; color: var(--muted); }
 .pointsList { margin-top: 0.8rem; padding-left: 1.1rem; display: grid; gap: 0.45rem; max-width: 70ch; }
 .pointsList li::marker { color: var(--brass); }
+/* Roles held at the same employer, stacked under it */
+.subrole { position: relative; margin-top: 1.2rem; padding-left: 1rem; border-left: 2px solid color-mix(in srgb, var(--brass) 45%, transparent); }
+.subrole::before {
+  content: ""; position: absolute; left: -6px; top: 0.45rem; width: 10px; height: 10px; transform: rotate(45deg);
+  background: var(--bg); border: 2px solid var(--brass);
+}
+.subTitle { font-size: 1.02rem; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.subrole .pointsList { margin-top: 0.55rem; }
 
 @media (max-width: 640px) {
   .item { grid-template-columns: 22px minmax(0, 1fr); column-gap: 0.9rem; }

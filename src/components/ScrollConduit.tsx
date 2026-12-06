@@ -97,9 +97,13 @@ export function ScrollConduit() {
           <svg viewBox="-40 -40 80 80" focusable="false">
             <circle r="21" className={s.pulse} />
             <g transform={`translate(${PIN.x} ${PIN.y})`} style={GEARING}>
-              <Gear kind="pinion" className={s.pinion} />
+              <g className={s.idlePinion}>
+                <Gear kind="pinion" className={s.pinion} />
+              </g>
             </g>
-            <Gear kind="drive" className={s.drive} />
+            <g className={s.idleDrive}>
+              <Gear kind="drive" className={s.drive} />
+            </g>
           </svg>
         </span>
       ))}

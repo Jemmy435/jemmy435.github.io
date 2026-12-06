@@ -1,0 +1,51 @@
+/* Two featured credentials as brass medals, then the rest as ruled lists, then the award */
+.featured { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.feature,
+.award,
+.group {
+  position: relative; border: 1px solid var(--card-line); border-radius: 3px; background: var(--surface);
+}
+.feature { display: flex; align-items: center; gap: 1.25rem; padding: 1.4rem 1.5rem; }
+.feature::before,
+.award::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 3px;
+  background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--energy) 10%, transparent), transparent 55%);
+}
+.medal { flex: none; width: 76px; height: 76px; overflow: visible; color: var(--brass); }
+.rim { fill: var(--brass-soft); stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.ring { fill: var(--surface); stroke: currentColor; stroke-width: 1.2; }
+.dash { fill: none; stroke: currentColor; stroke-width: 0.8; stroke-dasharray: 1.5 2.5; }
+.star { fill: var(--energy); }
+.issuer {
+  font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.78rem; font-weight: 500; color: var(--brass-ink);
+}
+.name { margin-top: 0.25rem; font-size: 1.12rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); }
+.link { display: inline-block; margin-top: 0.4rem; font-size: 0.86rem; font-weight: 500; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.25rem; align-items: start; }
+.group { padding: 1.2rem 1.4rem 0.6rem; }
+.groupTitle { font-size: 1rem; font-weight: 600; color: var(--ink); padding-bottom: 0.6rem; border-bottom: 1px solid var(--card-line); }
+.list { list-style: none; }
+.item { display: grid; gap: 0.15rem; padding: 0.7rem 0 0.7rem 1.1rem; position: relative; }
+.item + .item { border-top: 1px dashed color-mix(in srgb, var(--card-line) 80%, transparent); }
+.item::before {
+  content: ""; position: absolute; left: 0; top: 1.05rem; width: 6px; height: 6px; transform: rotate(45deg);
+  background: var(--brass);
+}
+.itemName { font-weight: 500; color: var(--ink); line-height: 1.4; }
+.itemIssuer { font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+.itemIssuer .link { margin: 0 0 0 0.5rem; font-family: var(--font-jakarta), system-ui, sans-serif; font-size: 0.82rem; }
+
+.col { display: grid; gap: 1.25rem; align-content: start; }
+.award { display: flex; align-items: center; gap: 1.25rem; padding: 1.3rem 1.5rem; }
+.laurel { flex: none; width: 76px; height: 56px; overflow: visible; color: var(--brass); fill: var(--brass); stroke: var(--brass); stroke-width: 1; }
+.laurel ellipse { stroke: none; }
+.place { font-family: var(--font-display), Baskerville, Georgia, serif; font-weight: 700; font-size: 20px; fill: var(--ink); stroke: none; }
+.event { margin-top: 0.2rem; color: var(--muted); font-size: 0.95rem; }
+
+@media (max-width: 760px) {
+  .featured,
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .feature { padding: 1.1rem 1.1rem; gap: 1rem; }
+  .medal { width: 60px; height: 60px; }
+}

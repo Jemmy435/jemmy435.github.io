@@ -98,5 +98,5 @@
 @media (max-width: 860px) {
   .inner { grid-template-columns: minmax(0, 1fr); gap: 0; }
   /* Orbs at the right, high enough to clear the palace below */
-  .orbit { justify-items: end; padding-top: 1.5rem; padding-bottom: calc(var(--u) * 380); }
+  .orbit { justify-items: end; padding-top: 1.5rem; padding-bottom: calc(var(--u) * 420); }
 }

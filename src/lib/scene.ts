@@ -6,6 +6,8 @@
  * headland, an elevated aqueduct with a pod line and a waterfall, a waterworks
  * tower, and a lakeside promenade with ornate lamps, a tiered fountain and people.
  *
+ * The main building is an original Art Deco civic hall with a stepped tower.
+ *
  * Coordinates live in a 1600 × 900 box. The scene shows y 300–900; the sky
  * above it is the hero's own. Mountains, shore, lake and promenade carry on
  * from x -600 to 2200 for screens wider than the box. The far shore meets the lake at y 660, the lake
@@ -138,75 +140,99 @@ function treeline(rand: Rand, base: number, hMin: number, hMax: number): string 
   return `${d} V${SHORE} Z`;
 }
 
-/* ---------------- The palace ---------------- */
+/* ---------------- The civic tower ---------------- */
 
-/** Arched window: square below, round above. */
-const arched = (x: number, y: number, w: number, h: number) =>
-  `M${x} ${y + h} V${n(y + w / 2)} A${w / 2} ${w / 2} 0 0 1 ${x + w} ${n(y + w / 2)} V${y + h} Z`;
-
+/**
+ * An Art Deco civic hall on the water: a stepped tower with a gilded crown and
+ * spire over a glazed central hall, colonnaded wings, stepped end pavilions and
+ * two lamp pylons, all on a broad plinth with a stair down to the lake.
+ */
 function palace() {
   const c = PALACE_X;
-  const top = 612;
-
-  // Glass lunettes at the ends of the two wing halls, with fan glazing
-  const lunette = (cx: number) => {
-    const rx = 54;
-    const ry = 30;
-    const body = `M${cx - rx} ${top} A${rx} ${ry} 0 0 1 ${cx + rx} ${top} Z`;
-    const ir = 5;
-    let ribs = `M${cx - rx + ir} ${top} A${rx - ir} ${ry - ir} 0 0 1 ${cx + rx - ir} ${top}`;
-    ribs += ` M${cx - 12} ${top} A12 12 0 0 1 ${cx + 12} ${top}`;
-    for (let i = 1; i < 8; i++) {
-      const a = Math.PI - (i * Math.PI) / 8;
-      const x0 = cx + 12 * Math.cos(a);
-      const y0 = top - 12 * Math.sin(a);
-      const x1 = cx + (rx - ir) * Math.cos(a);
-      const y1 = top - (ry - ir) * Math.sin(a);
-      ribs += ` M${n(x0)} ${n(y0)} L${n(x1)} ${n(y1)}`;
-    }
-    return { body, ribs };
-  };
-  const left = lunette(c - 102);
-  const right = lunette(c + 102);
-
-  const walls = [
-    `M${c - 186} ${SHORE} V648 H${c + 186} V${SHORE} Z`, // terrace
-    `M${c - 156} 648 V${top} H${c + 156} V648 Z`, // arcade
-    `M${c - 180} 648 V596 H${c - 156} V648 Z M${c + 156} 648 V596 H${c + 180} V648 Z`, // end pavilions
-    `M${c - 48} 648 V570 H${c + 48} V648 Z`, // central pavilion
-    `M${c - 54} 570 V564 H${c + 54} V570 Z`, // cornice
-    `M${c - 44} 564 V552 H${c + 44} V564 Z`, // attic
-    `M${c - 32} 552 V538 H${c + 32} V552 Z`, // drum
-    `M${c - 6} 486 V474 H${c + 6} V486 Z`, // lantern
-  ].join(" ");
-  const caps = `M${c - 183} 596 L${c - 168} 580 L${c - 153} 596 Z M${c + 153} 596 L${c + 168} 580 L${c + 183} 596 Z M${c - 8} 474 Q${c} 466 ${c + 8} 474 Z`;
-  const shade = `M${c - 186} 652 H${c + 186} V${SHORE} H${c - 186} Z M${c - 156} 642 H${c + 156} V648 H${c - 156} Z`;
-
-  const dome = `M${c - 36} 538 C${c - 36} 500 ${c - 14} 488 ${c} 486 C${c + 14} 488 ${c + 36} 500 ${c + 36} 538 Z`;
-  let domeRibs = "";
-  for (const k of [-26, -14, 0, 14, 26]) {
-    domeRibs += ` M${c} 487 Q${n(c + k * 0.75)} 496 ${c + k} 538`;
-  }
-  domeRibs += ` M${c - 33} 516 Q${c} 506 ${c + 33} 516`;
-
+  const R = (x0: number, y0: number, x1: number, y1: number) => `M${x0} ${y1} V${y0} H${x1} V${y1} Z`;
+  const walls: string[] = [];
+  const shade: string[] = [];
+  const glass: string[] = [];
+  const mullions: string[] = [];
   const windows: string[] = [];
-  for (let x = c - 148; x <= c + 140; x += 22) {
-    if (Math.abs(x + 5 - c) < 58) continue;
-    windows.push(arched(x, 622, 10, 20));
-  }
-  windows.push(arched(c - 40, 600, 12, 38), arched(c + 28, 600, 12, 38));
-  windows.push(`M${c - 172} 616 h8 v16 h-8 Z M${c + 164} 616 h8 v16 h-8 Z`);
-  const door = arched(c - 18, 594, 36, 54);
-  const oculi = [-24, -12, 0, 12, 24].map((k) => ({ x: c + k, y: 545 }));
-  const trims = [
-    `M${c - 156} ${top} H${c + 156}`,
-    `M${c - 54} 570 H${c + 54} M${c - 44} 552 H${c + 44} M${c - 32} 538 H${c + 32}`,
-    `M${c - 186} 648 H${c + 186}`,
-    `M${c - 168} 580 V566 M${c + 168} 580 V566`,
-  ].join(" ");
-  const pennants = `M${c - 168} 566 l10 3 l-10 3 Z M${c + 168} 566 l10 3 l-10 3 Z`;
+  const trims: string[] = [];
+  const gold: string[] = [];
 
-  return { walls, caps, shade, left, right, dome, domeRibs: domeRibs.trim(), windows: windows.join(" "), door, oculi, trims, pennants, star: { x: c, y: 458 } };
+  // Plinth and the stair to the water
+  walls.push(R(c - 196, 646, c + 196, SHORE));
+  shade.push(R(c - 196, 655, c + 196, SHORE));
+  for (let i = 0; i < 4; i++) trims.push(`M${c - 44 + i * 5} ${648 + i * 3} H${c + 44 - i * 5}`);
+
+  // Colonnaded wings: pilasters with tall windows between, an attic and a balustrade
+  for (const side of [-1, 1]) {
+    const inner = c + side * 72;
+    const outer = c + side * 172;
+    const [x0, x1] = side < 0 ? [outer, inner] : [inner, outer];
+    walls.push(R(x0, 592, x1, 646), R(x0 - 2, 586, x1 + 2, 592));
+    for (let x = x0 + 4; x + 8 <= x1 - 3; x += 14) {
+      windows.push(`M${x + 2} 640 V606 L${x + 6} 601 L${x + 10} 606 V640 Z`);
+      shade.push(R(x - 2, 598, x + 1, 644));
+    }
+    for (let x = x0 + 2; x <= x1 - 2; x += 5) trims.push(`M${x} 586 V581`);
+    trims.push(`M${x0 - 2} 581 H${x1 + 2}`, `M${x0} 598 H${x1}`);
+
+    // Stepped end pavilion
+    const p0 = side < 0 ? outer - 26 : outer;
+    walls.push(R(p0, 566, p0 + 26, 646), R(p0 + 3, 556, p0 + 23, 566), R(p0 + 7, 548, p0 + 19, 556));
+    windows.push(R(p0 + 9, 574, p0 + 17, 600), R(p0 + 9, 610, p0 + 17, 636));
+    trims.push(`M${p0} 566 H${p0 + 26} M${p0 + 3} 556 H${p0 + 23}`, `M${p0 + 13} 548 V538`);
+
+    // Lamp pylon rising from the wing roof
+    const px = c + side * 120;
+    walls.push(`M${px - 5} 586 V532 L${px} 524 L${px + 5} 532 V586 Z`);
+    trims.push(`M${px - 5} 560 H${px + 5} M${px - 5} 540 H${px + 5}`);
+  }
+
+  // Central hall: pilasters framing tall glazing, a chevron-headed portal
+  walls.push(R(c - 72, 556, c + 72, 646), R(c - 77, 550, c + 77, 556));
+  for (let k = 0; k < 5; k++) {
+    const x = c - 62 + k * 26;
+    if (k === 2) continue;
+    glass.push(`M${x} 634 V572 L${x + 7} 565 L${x + 14} 572 V634 Z`);
+    mullions.push(`M${x + 7} 568 V634 M${x} 590 H${x + 14} M${x} 612 H${x + 14}`);
+  }
+  glass.push(`M${c - 16} 646 V606 L${c} 592 L${c + 16} 606 V646 Z`);
+  mullions.push(`M${c} 596 V646 M${c - 16} 622 H${c + 16}`);
+  trims.push(`M${c - 77} 550 H${c + 77}`, `M${c - 72} 562 H${c + 72}`);
+
+  // The tower: three setbacks, each with vertical glazing
+  const tiers: Array<[number, number, number, number]> = [
+    [48, 514, 550, 6], [36, 484, 514, 4], [25, 458, 484, 2],
+  ];
+  for (const [half, top, bottom, strips] of tiers) {
+    walls.push(R(c - half, top, c + half, bottom));
+    shade.push(R(c + half - 6, top, c + half, bottom));
+    const gap = (half * 2) / (strips + 1);
+    for (let k = 1; k <= strips; k++) {
+      const x = n(c - half + gap * k - 2.5);
+      glass.push(R(x, top + 6, n(x + 5), bottom - 5));
+    }
+    trims.push(`M${c - half - 2} ${top} H${c + half + 2}`);
+  }
+
+  // Gilded crown: stepped fins fanning out, then the spire and a star
+  walls.push(`M${c - 17} 458 V447 L${c - 11} 440 H${c + 11} L${c + 17} 447 V458 Z`);
+  for (const k of [-12, -6, 0, 6, 12]) gold.push(`M${c + k - 1.2} 458 L${c + k * 1.25} ${446 - (12 - Math.abs(k)) * 0.6} L${c + k + 1.2} 458 Z`);
+  gold.push(`M${c - 3} 440 L${c} 414 L${c + 3} 440 Z`);
+
+  const pennants = `M${c - 172 - 13} 538 l10 3 l-10 3 Z M${c + 172 + 13} 538 l10 3 l-10 3 Z`;
+  return {
+    walls: walls.join(" "),
+    shade: shade.join(" "),
+    glass: glass.join(" "),
+    mullions: mullions.join(" "),
+    windows: windows.join(" "),
+    trims: trims.join(" "),
+    gold: gold.join(" "),
+    pennants,
+    lamps: [{ x: c - 120, y: 522 }, { x: c + 120, y: 522 }],
+    star: { x: c, y: 411 },
+  };
 }
 
 /* ---------------- Belle Époque blocks ---------------- */
@@ -274,7 +300,7 @@ function waterfront(rand: Rand) {
     mast: "M1264 586 V568",
     tip: { x: 1264, y: 566 },
   };
-  return { ...blocks(rand, [[1200, SHORE, 24, 30], [1226, SHORE, 22, 38, "corner"], [1280, SHORE, 26, 28]], 0.6), tower };
+  return { ...blocks(rand, [[1226, SHORE, 22, 38, "corner"], [1280, SHORE, 26, 28]], 0.6), tower };
 }
 
 /* ---------------- Hillside town on stone terraces ---------------- */

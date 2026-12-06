@@ -4,17 +4,16 @@ import { PipelineDemo } from "@/components/PipelineDemo";
 import { WorkSection } from "@/components/WorkSection";
 import { SecurityProgram } from "@/components/SecurityProgram";
 import { Timeline } from "@/components/Timeline";
+import { Certifications } from "@/components/Certifications";
 import { Skills } from "@/components/Skills";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
-import { ScrollSpin } from "@/components/ScrollSpin";
 import { ScrollConduit } from "@/components/ScrollConduit";
 
 export default function Home() {
   return (
     <div id="top">
       <a className="skip" href="#main">Skip to content</a>
-      <ScrollSpin />
       <Nav />
       <main id="main" className="relative">
         <Hero />
@@ -24,6 +23,7 @@ export default function Home() {
         <WorkSection />
         <SecurityProgram />
         <Timeline />
+        <Certifications />
         <Skills />
         <Contact />
         <ScrollConduit />

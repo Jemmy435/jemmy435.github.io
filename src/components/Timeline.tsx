@@ -20,9 +20,19 @@ export function Timeline() {
               <div className={s.body}>
                 <h3 className={s.role}><T v={job.title} /></h3>
                 <p className={s.org}><T v={job.org} /></p>
-                <ul className={s.pointsList}>
-                  {job.points.map((pt) => <li key={pt}>{pt}</li>)}
-                </ul>
+                {job.points.length > 0 && (
+                  <ul className={s.pointsList}>
+                    {job.points.map((pt) => <li key={pt}>{pt}</li>)}
+                  </ul>
+                )}
+                {job.roles?.map((role) => (
+                  <div key={plain(role.title)} className={s.subrole}>
+                    <h4 className={s.subTitle}><T v={role.title} /></h4>
+                    <ul className={s.pointsList}>
+                      {role.points.map((pt) => <li key={pt}>{pt}</li>)}
+                    </ul>
+                  </div>
+                ))}
               </div>
             </li>
           ))}

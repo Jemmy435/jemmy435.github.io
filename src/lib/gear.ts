@@ -55,3 +55,14 @@ export function meshOffset(theta: number) {
   const a = (theta * Math.PI) / 180;
   return { x: q(MESH * Math.sin(a)), y: q(-MESH * Math.cos(a)) };
 }
+
+/**
+ * Starting angle (degrees) for gear B (`nb` teeth) so it meshes with gear A
+ * (`na` teeth, turned to `phaseA` degrees) when B's centre lies `theta` degrees
+ * clockwise from straight up, seen from A.
+ */
+export function meshPhaseFor(na: number, phaseA: number, nb: number, theta: number): number {
+  const pa = 360 / na;
+  const pb = 360 / nb;
+  return q(theta + 180 - pb * (0.5 - (theta - phaseA) / pa));
+}

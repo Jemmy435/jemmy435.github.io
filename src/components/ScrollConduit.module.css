@@ -56,7 +56,9 @@
 .mark[data-on="true"] { --gear-hub: var(--energy); filter: drop-shadow(0 0 6px var(--energy-glow)); }
 
 .drive,
-.pinion { transform-box: fill-box; transform-origin: center; }
+.pinion,
+.idleDrive,
+.idlePinion { transform-box: fill-box; transform-origin: center; }
 .drive { transform: rotate(calc(var(--turn, 0) * 1deg)); }
 .pinion { transform: rotate(calc(var(--phase, 0) * 1deg - var(--turn, 0) * var(--ratio, 1.5) * 1deg)); }
 
@@ -66,6 +68,10 @@
   .flow { animation: flow 1.6s linear infinite; }
   .mark[data-on="true"] .pulse { animation: pulse 1.3s ease-out 1; }
   .mark[data-on="true"] { animation: breathe 3.2s ease-in-out 1.3s infinite; }
+  /* Once the energy has passed, the pair keeps turning on its own, slowly */
+  .idleDrive { animation: idle-cw 24s linear infinite paused; }
+  .idlePinion { animation: idle-ccw 16s linear infinite paused; }
+  .mark[data-on="true"] :is(.idleDrive, .idlePinion) { animation-play-state: running; }
 }
 @media (prefers-reduced-motion: reduce) {
   .flow, .head { transition: none; }
@@ -75,4 +81,6 @@
   0% { transform: scale(1); opacity: 0.9; }
   100% { transform: scale(2.3); opacity: 0; }
 }
+@keyframes idle-cw { to { transform: rotate(360deg); } }
+@keyframes idle-ccw { to { transform: rotate(-360deg); } }
 @keyframes breathe { 50% { filter: drop-shadow(0 0 11px var(--energy-glow)); } }

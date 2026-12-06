@@ -128,23 +128,24 @@ function Shore({ mirror = false }: { mirror?: boolean }) {
       <path d={wf.tower.mast} className={s.iron} />
       <circle cx={wf.tower.tip.x} cy={wf.tower.tip.y} r="1.6" className={s.beacon} />
 
-      {/* Palace: glass wing halls and a domed centre */}
+      {/* Civic hall: stepped tower with a gilded crown, glazed hall, colonnaded wings */}
       <path d={p.walls} className={s.wall} />
       <path d={p.shade} className={s.wallShade} />
-      <path d={p.caps} className={s.roof} />
-      <path d={`${p.left.body} ${p.right.body} ${p.dome}`} className={s.glass} />
-      <path d={`${p.left.body} ${p.right.body} ${p.dome}`} fill="url(#ls-warm)" className={s.glow} />
-      <path d={`${p.left.ribs} ${p.right.ribs} ${p.domeRibs}`} className={s.ribs} />
+      <path d={p.glass} className={s.glass} />
+      <path d={p.glass} fill="url(#ls-warm)" className={s.glow} />
+      <path d={p.mullions} className={s.ribs} />
       <path d={p.windows} className={s.window} />
       <path d={p.windows} className={s.lit} />
-      <path d={p.door} className={s.door} />
-      <path d={p.door} className={s.lit} />
-      <g className={s.oculi}>
-        {p.oculi.map((c) => <circle key={c.x} cx={c.x} cy={c.y} r="3" />)}
-      </g>
       <path d={p.trims} className={s.trim} />
+      <path d={p.gold} className={s.pennant} />
       <path d={p.pennants} className={s.pennant} />
-      <path d={star(p.star.x, p.star.y, 10, 0.18)} className={s.finial} />
+      {p.lamps.map((l) => (
+        <g key={l.x}>
+          <circle cx={l.x} cy={l.y} r="14" fill="url(#ls-halo)" className={s.halo} />
+          <circle cx={l.x} cy={l.y} r="3.2" className={s.globe} />
+        </g>
+      ))}
+      <path d={star(p.star.x, p.star.y, 9, 0.18)} className={s.finial} />
 
       {/* The town on its stone terraces: clock tower and iron mast */}
       <path d={t.hill} className={s.terrace} />
@@ -403,7 +404,7 @@ export function LakeScene() {
             <stop offset="0" className={s.floorHi} />
             <stop offset="1" className={s.floorLo} />
           </linearGradient>
-          <linearGradient id="ls-warm" x1="0" y1="480" x2="0" y2="612" gradientUnits="userSpaceOnUse">
+          <linearGradient id="ls-warm" x1="0" y1="440" x2="0" y2="646" gradientUnits="userSpaceOnUse">
             <stop offset="0" stopColor="#b9a8ff" />
             <stop offset="0.55" stopColor="#ffd98f" />
             <stop offset="1" stopColor="#ffc56b" />
