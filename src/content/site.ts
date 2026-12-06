@@ -14,9 +14,11 @@ export const site: SiteConfig = {
     { id: "contact", label: "Contact" },
   ],
   themes: {
-    light: { name: "Pneuma", meaning: "Greek for breath: the light theme", mode: "light" },
-    dark: { name: "Ousia", meaning: "Greek for substance: the dark theme", mode: "dark" },
+    light: { name: "Pneuma", meaning: "Greek for breath, the day theme", mode: "light" },
+    dark: { name: "Ousia", meaning: "Greek for substance, the night theme", mode: "dark" },
   },
   footerNote: "Built with Next.js and TypeScript, deployed to GitHub Pages.",
+  fanNote:
+    "The hero artwork and the Ousia and Pneuma theme motif are fan-made, inspired by Genshin Impact by HoYoverse. This is a personal, non-commercial site and is not affiliated with or endorsed by HoYoverse.",
   sourceHref: "https://github.com/Jemmy435/jemmy435.github.io",
 };

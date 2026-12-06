@@ -10,25 +10,24 @@
 @theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  --animate-twinkle: twinkle 3.2s ease-in-out infinite;
 }
-/* Theme planets: the vortex turns, sparkles twinkle */
-@keyframes vortex-cw { to { transform: rotate(360deg); } }
-@keyframes vortex-ccw { to { transform: rotate(-360deg); } }
-@keyframes sparkle {
-  0%, 100% { transform: scale(0.3) rotate(0deg); opacity: 0.2; }
-  50% { transform: scale(1) rotate(20deg); opacity: 1; }
-}
-@keyframes twinkle {
-  0%, 100% { transform: scale(0.88); opacity: 0.7; }
-  50% { transform: scale(1.12); opacity: 1; }
-}
+
+/* Hero light: registered as colours so the beam, its bloom and the motes fade
+   between Ousia and Pneuma instead of snapping (see Hero.module.css) */
+@property --beam-core { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --beam-mid { syntax: "<color>"; inherits: true; initial-value: #4a86ff; }
+@property --beam-edge { syntax: "<color>"; inherits: true; initial-value: #4b3be0; }
+@property --bloom { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --mote { syntax: "<color>"; inherits: true; initial-value: #b69dff; }
+@property --mote-glow { syntax: "<color>"; inherits: true; initial-value: #6a3bd8; }
+@property --fly { syntax: "<color>"; inherits: true; initial-value: #a9c8ff; }
+@property --fly-glow { syntax: "<color>"; inherits: true; initial-value: #5a6cff; }
 
 /* =====================================================================
    Theme tokens.
    Light is Pneuma (breath): pearl marble, hydro blue, brass and a gold glow.
    Dark is Ousia (substance): indigo night, periwinkle, brass and a violet glow.
-   --horizon tints the hero sky near the skyline.
+   Ousia is the default (see ThemeScript).
    ===================================================================== */
 :root,
 [data-theme="light"] {
@@ -64,7 +63,6 @@
   --cross: rgb(186 150 46 / 0.85);
   --glass: rgb(251 252 252 / 0.78);
   --panel-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 24px 48px -32px rgb(11 33 53 / 0.35);
-  --horizon: #f3ede1;
   /* Newspaper: day edition */
   --paper: #f1eee6;
   --paper-2: #e7e2d6;
@@ -108,7 +106,6 @@
   --cross: rgb(165 180 252 / 0.75);
   --glass: rgb(16 21 47 / 0.74);
   --panel-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 48px -28px rgb(0 0 0 / 0.7);
-  --horizon: #17173d;
   /* Newspaper: night edition */
   /* Night edition: charcoal-slate stock, warm off-white ink, gold rules */
   --paper: #23262d;
@@ -144,7 +141,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  transition: background-color 0.35s ease, color 0.35s ease;
+  transition: background-color 0.6s ease, color 0.6s ease;
 }
 
 h1, h2, h3, h4 { margin: 0; color: var(--ink); text-wrap: balance; }
@@ -352,3 +349,9 @@ svg { flex: none; }
 /* Footer */
 .site-foot { padding: 2rem 0 2.5rem; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--muted); }
 .site-foot-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; }
+/* Fan-art credit: small print, a hairline above it */
+.site-foot-fan {
+  flex-basis: 100%; max-width: 72ch; margin-top: 0.9rem; padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  font-size: 0.8rem; line-height: 1.55; color: var(--muted);
+}

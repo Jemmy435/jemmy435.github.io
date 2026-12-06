@@ -18,12 +18,20 @@ export const mono = localFont({
   display: "swap",
 });
 
-/** Libre Baskerville Bold: sturdy transitional serif for the name in the hero, the nav badge and the
+/** Libre Baskerville Bold: sturdy transitional serif for the nav badge and the
     newspaper headlines. Its heavier hairlines hold up on 1080p and other non-Retina screens. */
 export const display = localFont({
   src: "../fonts/LibreBaskerville-Bold.woff2",
   variable: "--font-display",
   weight: "700",
+  display: "swap",
+});
+
+/** Playfair Display: high-contrast display serif for the name in the hero. */
+export const hero = localFont({
+  src: "../fonts/PlayfairDisplay-Variable.woff2",
+  variable: "--font-hero",
+  weight: "400 900",
   display: "swap",
 });
 

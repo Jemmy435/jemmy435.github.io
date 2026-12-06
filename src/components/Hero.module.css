@@ -1,102 +1,208 @@
-/* The hero is one scene: sky, mountains, the lake city along the bottom, the orbs above it.
-   --u is pixels per scene unit: the scene is 1600 units wide and spans the hero, 1100–2000px. */
+/* The hero, back to front: sky (this element), landscape (HeroScene), a soft veil
+   behind the text, the statue and vortex on their cliff (Monument), the text.
+
+   --u is pixels per scene unit: the landscape is 1600 units wide and spans the
+   hero, 1100–2000px. The statue stands left of the text column at --statue-x.
+
+   Ousia, the night theme, is the default; Pneuma, the day theme, applies under
+   [data-theme="light"]. Every colour fades over 600ms when the theme flips. */
 .hero {
   --u: calc(clamp(1100px, 100cqw, 2000px) / 1600);
-  --pad: clamp(2.5rem, 6vw, 5rem);
+  /* Shorter screens get less air above the name, so more of the statue fits */
+  --pad: clamp(2rem, min(5.5vw, 7svh), 4.75rem);
   --gutter: clamp(1.1rem, 4vw, 2.5rem);
-  --lake: calc(var(--u) * 264);
-  /* Sized to sit in open sky: never taller than the room above the far shore */
-  --orb: clamp(190px, min(24vw, calc(clamp(640px, 100svh - 68px, 1000px) - var(--pad) - var(--lake) - 60px)), 340px);
+  /* Left edge of the text column (same as .wrap), and the statue 112 units left of it, never off screen */
+  --col: max(var(--gutter), (100cqw - 1120px) / 2);
+  --statue-x: max(var(--u) * 78, var(--col) - var(--u) * 112);
+
   position: relative; isolation: isolate; overflow: hidden;
   container-type: inline-size;
   display: flex; flex-direction: column;
-  /* Runs up under the translucent nav so the sky is continuous */
+  /* Runs up under the transparent nav so the sky is continuous */
   margin-top: -68px;
-  min-height: clamp(708px, 100svh, 1068px);
+  min-height: clamp(720px, 100svh, 1080px);
   padding-top: calc(68px + var(--pad));
-  background: linear-gradient(180deg, #2c98e6 0%, #59b4ef 26%, #9fd4f5 52%, #d3edfa 76%, #e9f6fb 100%);
-}
-/* Night sky, faded in over the day sky */
-.hero::before {
-  content: ""; position: absolute; inset: 0; z-index: -3; pointer-events: none;
-  background: linear-gradient(180deg, #041631 0%, #0a2a58 40%, #154573 70%, #215888 100%);
-  opacity: 0; transition: opacity 0.9s ease;
-}
-:global([data-theme="dark"]) .hero::before { opacity: 1; }
-/* Fade the promenade into the page */
-.hero::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28px; z-index: 0; pointer-events: none;
-  background: linear-gradient(180deg, transparent, var(--bg));
+  background: linear-gradient(180deg, #060d29 0%, #0a1736 28%, #11234d 56%, #1a3162 80%, #22406f 100%);
+  transition: --beam-core 0.6s ease, --beam-mid 0.6s ease, --beam-edge 0.6s ease, --bloom 0.6s ease,
+    --mote 0.6s ease, --mote-glow 0.6s ease, --fly 0.6s ease, --fly-glow 0.6s ease;
+
+  /* ---------- Ousia: midnight navy, moonlit snow, amber windows, an indigo beam ---------- */
+  --stars: 0.9;
+  --cloud-lit: #2a3b68;
+  --cloud-sh: #18264b;
+  --fa-lit: #233961; --fa-sh: #1b2d50; --fa-deep: #162644; --fa-snow: #6780ae; --fa-snow-sh: #4a5e8b;
+  --m-lit: #2d4a68; --m-sh: #1c304d; --m-deep: #152642; --m-snow: #c3d3ee; --m-snow-sh: #8098c5;
+  --fog: #3b5386; --fog-core: 0.32;
+  --hill: #142a3b; --pine: #0d1f2d; --pine-lit: #1c3a4a;
+  --far-city: #1c2b4b; --window: #ffbf5e; --far-lit: 0.7;
+  --stone: #33446a; --stone-hi: #45577f; --stone-sh: #26334f; --slate: #1d2945;
+  --dome: #2a6a68; --dome-hi: #3f8f88;
+  --win-glow: #ffb347; --glow-o: 0.5;
+  --frame: #7d6230; --gold: #c9a24f; --awning: #5e3043; --clock: #ffe2a3;
+  --jet: #8fd8ff; --halo-o: 1;
+  --lamp-glow: #ffb347; --iron: #131a2d; --lamp: #ffd27a;
+  --embank: #243252; --embank-line: #1d2945; --niche: #1b2644;
+  --river-hi: #1a3062; --river-lo: #060e25; --ripple: #5a7bc2; --glint: #ffc46b; --glint-o: 0.85;
+  --bridge: #29344f; --under: #0c1326; --bridge-hi: #44527a; --bridge-sh: #1a233e; --bridge-cap: #5b6a92;
+  --grass: #1d3b34; --grass-sh: #13282b; --grass-hi: #2f5c4a; --rock: #3a465f; --rock-hi: #56647f; --rock-sh: #060a15;
+  --ped-hi: #8fa3c9; --ped: #506490; --ped-sh: #2d3b63; --ped-deep: #1a2446; --ped-line: rgb(18 26 56 / 0.6); --ped-top: #6e83ae;
+  --ped-glow: #5ad1ff; --ped-glow-filter: drop-shadow(0 0 5px #3a9dff);
+  --ring: #e2bf6a; --ring-filter: drop-shadow(0 0 3px rgb(255 196 90 / 0.65));
+  --beam-core: #e8f3ff; --beam-mid: #4a86ff; --beam-edge: #4b3be0; --beam-glow-o: 0.85; --beam-blend: screen;
+  --bloom: rgb(86 132 255 / 0.55);
+  --mote: #b69dff; --mote-glow: #6a3bd8;
+  --fly: #a9c8ff; --fly-glow: #5a6cff;
+
+  /* Text and controls */
+  --h-ink: #ffffff;
+  --h-body: #d5dbf3;
+  --h-pill: rgb(14 20 50 / 0.5);
+  --h-pill-line: rgb(255 255 255 / 0.16);
+  --h-pin: #aab3ff;
+  --h-cta: #a9b0ff;
+  --h-cta-ink: #10153a;
+  --h-cta-glow: rgb(120 132 255 / 0.55);
+  --h-ghost: rgb(12 18 46 / 0.55);
+  --h-ghost-line: rgb(255 255 255 / 0.2);
+  --h-link: #c3cbf6;
+  --h-halo: rgb(6 13 41 / 0.85);
 }
 
+/* ---------- Pneuma: bright clear sky, sunlit stone, turquoise river, a pale-gold beam ---------- */
+:global([data-theme="light"]) .hero {
+  --stars: 0;
+  --cloud-lit: #ffffff;
+  --cloud-sh: #dce9f6;
+  --fa-lit: #bad3ea; --fa-sh: #9ebcdb; --fa-deep: #8fb0d3; --fa-snow: #f6faff; --fa-snow-sh: #dae7f5;
+  --m-lit: #93b4d2; --m-sh: #6489b0; --m-deep: #557ca4; --m-snow: #ffffff; --m-snow-sh: #d3e2f2;
+  --fog: #ffffff; --fog-core: 0.55;
+  --hill: #5f9e5c; --pine: #2f6d45; --pine-lit: #4f985a;
+  --far-city: #cbd8e5; --window: #42b7c7; --far-lit: 0.35;
+  --stone: #efe2c4; --stone-hi: #fff7e4; --stone-sh: #d4c19b; --slate: #4d6283;
+  --dome: #3f9b90; --dome-hi: #8bd8c9;
+  --win-glow: #a6eef3; --glow-o: 0;
+  --frame: #c9a24f; --gold: #c39a3e; --awning: #c8564c; --clock: #fbf3df;
+  --jet: #effcff; --halo-o: 0;
+  --lamp-glow: #fff1c2; --iron: #2b3346; --lamp: #fff4d6;
+  --embank: #d8c8a5; --embank-line: #c9b893; --niche: #c6b48e;
+  --river-hi: #5ccfdf; --river-lo: #1d7cbd; --ripple: #e8fcff; --glint: #ffffff; --glint-o: 0.6;
+  --bridge: #dbcdab; --under: #5d8096; --bridge-hi: #f4ead3; --bridge-sh: #baa883; --bridge-cap: #fffaf0;
+  --grass: #63b85a; --grass-sh: #3e8e48; --grass-hi: #93d874; --rock: #a8b0bd; --rock-hi: #d8dee7; --rock-sh: #2b3a2a;
+  --ped-hi: #ffffff; --ped: #dfe6f0; --ped-sh: #aebbd0; --ped-deep: #8796b0; --ped-line: rgb(80 96 130 / 0.35); --ped-top: #f4f7fb;
+  --ped-glow: #8feaff; --ped-glow-filter: drop-shadow(0 0 4px #c2f6ff);
+  --ring: #d6a332; --ring-filter: drop-shadow(0 0 2px rgb(255 214 120 / 0.8));
+  --beam-core: #ffffff; --beam-mid: #ffe39a; --beam-edge: #9becff; --beam-glow-o: 0.9; --beam-blend: normal;
+  --bloom: rgb(255 234 170 / 0.75);
+  --mote: #ffe08a; --mote-glow: #ffc94a;
+  --fly: #fff3c4; --fly-glow: #ffdc80;
+
+  --h-ink: #0d1a36;
+  --h-body: #213456;
+  --h-pill: rgb(255 255 255 / 0.62);
+  --h-pill-line: rgb(13 26 54 / 0.12);
+  --h-pin: #c58a12;
+  --h-cta: #f3c24f;
+  --h-cta-ink: #1a1f3b;
+  --h-cta-glow: rgb(214 150 30 / 0.45);
+  --h-ghost: rgb(255 255 255 / 0.62);
+  --h-ghost-line: rgb(13 26 54 / 0.16);
+  --h-link: #154a86;
+  --h-halo: rgb(240 248 255 / 0.9);
+}
+
+/* Scrolled out of view: every animation in the hero holds still (set by HeroScene) */
+.hero[data-idle] * { animation-play-state: paused !important; }
+
+/* Day sky, faded in over the night sky */
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -4; pointer-events: none;
+  background: linear-gradient(180deg, #4aa0ea 0%, #78bcf0 24%, #a8d5f6 48%, #d4ecfa 70%, #fbefd9 88%, #ffe3b3 100%);
+  opacity: 0; transition: opacity 0.6s ease;
+}
+:global([data-theme="light"]) .hero::before { opacity: 1; }
+/* Fade the river into the page */
+.hero::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 32px; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--bg));
+  transition: background 0.6s ease;
+}
+
+/* A soft wash behind the text so it reads over the mountains: navy by night, white by day */
+.veil { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
+.veil::before,
+.veil::after { content: ""; position: absolute; inset: 0; transition: opacity 0.6s ease; }
+.veil::before { background: radial-gradient(58% 52% at 32% 40%, rgb(6 13 41 / 0.62) 0%, rgb(6 13 41 / 0.3) 50%, transparent 78%); }
+.veil::after { background: radial-gradient(58% 52% at 32% 40%, rgb(240 248 255 / 0.72) 0%, rgb(240 248 255 / 0.34) 50%, transparent 78%); opacity: 0; }
+:global([data-theme="light"]) .veil::before { opacity: 0; }
+:global([data-theme="light"]) .veil::after { opacity: 1; }
+
+/* The text column; the space under it is the vortex's */
 .inner {
   position: relative; z-index: 1; flex: 1;
-  display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  padding-bottom: calc(var(--u) * 336);
+  pointer-events: none;
 }
-.copy { align-self: start; padding-top: clamp(0rem, 2.5vw, 2.25rem); }
-
-/* The orbs float in the open sky at the top right, clear of the name and the palace dome */
-.orbit {
-  position: relative; align-self: stretch;
-  display: grid; justify-items: end; align-items: start;
-  padding-top: clamp(0rem, 1.2vw, 1.25rem);
-  padding-bottom: var(--lake);
-}
-
-/* The leading orb's light on the lake, a path of glints under it */
-.reflection {
-  position: absolute; left: calc(100% - 0.71 * var(--orb)); bottom: calc(var(--u) * 90);
-  translate: -50% 0;
-  width: calc(var(--orb) * 0.5); height: calc(var(--u) * 142);
-  background: repeating-linear-gradient(180deg, var(--reflect) 0 1.5px, transparent 1.5px 6px);
-  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 50%, transparent);
-  mask-image: linear-gradient(180deg, transparent, #000 16%, #000 50%, transparent);
-  opacity: 0.6; pointer-events: none;
-  --reflect: #fff1bf;
-  transition: opacity 0.6s;
-}
-:global([data-theme="dark"]) .reflection { --reflect: #b4a8ff; }
-@media (prefers-reduced-motion: no-preference) {
-  .reflection { animation: ripple 7s ease-in-out infinite; }
-}
-@keyframes ripple {
-  50% { scale: 0.84 1; opacity: 0.38; }
+/* Between about 860 and 1340px there is no room left of the column for the statue,
+   so the text steps right just far enough to clear the beam */
+.copy {
+  padding-top: clamp(0rem, 2.2vw, 2rem);
+  padding-left: max(0px, var(--statue-x) + var(--u) * 64 - var(--col));
+  max-width: 42rem; pointer-events: auto;
 }
 
 .where {
-  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.75rem 0.3rem 0.6rem;
-  border-radius: 999px; font-size: 0.88rem; font-weight: 500; color: var(--body);
-  background: var(--glass); border: 1px solid var(--line);
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.32rem 0.85rem 0.32rem 0.65rem; border-radius: 999px;
+  font-size: 0.86rem; font-weight: 500; letter-spacing: 0.01em; line-height: 1.4;
+  color: var(--h-body); background: var(--h-pill); border: 1px solid var(--h-pill-line);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: color 0.6s ease, background-color 0.6s ease, border-color 0.6s ease;
 }
-.where svg { color: var(--aqua); }
+.where svg { color: var(--h-pin); transition: color 0.6s ease; }
 
 .name {
-  margin-top: 1rem;
-  font-size: clamp(3.2rem, 9vw, 7.6rem);
+  margin-top: 0.9rem;
+  font-family: var(--font-hero), "Playfair Display", Didot, Georgia, serif;
+  font-size: clamp(3.6rem, min(9.4vw, 15.5svh), 8.2rem);
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  padding-bottom: 0.08em;
+  line-height: 1;
+  letter-spacing: -0.012em;
+  padding-bottom: 0.1em;
+  color: var(--h-ink);
+  transition: color 0.6s ease, text-shadow 0.6s ease;
 }
 
 .lede {
-  margin-top: 1.2rem; max-width: 36rem; font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.6; color: var(--body);
+  margin-top: 0.9rem; max-width: 34rem;
+  font-size: clamp(1.04rem, 1.5vw, 1.18rem); line-height: 1.62; color: var(--h-body);
+  transition: color 0.6s ease;
 }
-.lede strong { color: var(--ink); font-weight: 600; }
+.lede strong { color: var(--h-ink); font-weight: 600; transition: color 0.6s ease; }
 
-.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 0.85rem; margin-top: 1.8rem; }
-/* On short screens the buttons sit over the lake: give them a backing and the words a halo */
-.cta :global(.btn-ghost) { background: var(--glass); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.textLinks { display: inline-flex; gap: 1.1rem; margin-left: 0.4rem; }
-.textLinks a { font-weight: 500; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 0.85rem; margin-top: 1.9rem; }
+.primary,
+.ghost { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, transform 0.2s ease; }
+:global(html[data-switching]) :is(.primary, .ghost, .where, .textLinks a) { transition-duration: 0.6s; }
+.primary {
+  background: var(--h-cta); color: var(--h-cta-ink);
+  box-shadow: 0 10px 26px -12px var(--h-cta-glow), inset 0 1px 0 rgb(255 255 255 / 0.4);
+}
+.primary:hover { filter: brightness(1.07) saturate(1.05); }
+.ghost {
+  background: var(--h-ghost); color: var(--h-ink); border-color: var(--h-ghost-line);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.ghost:hover { border-color: color-mix(in srgb, var(--h-ink) 45%, transparent); }
+.textLinks { display: inline-flex; gap: 1.1rem; margin-left: 0.35rem; }
+.textLinks a { color: var(--h-link); font-weight: 500; transition: color 0.2s ease; }
 .lede,
-.textLinks a {
-  text-shadow: 0 0 14px color-mix(in srgb, var(--bg) 85%, transparent), 0 0 3px color-mix(in srgb, var(--bg) 70%, transparent);
-}
+.textLinks a { text-shadow: 0 0 16px var(--h-halo), 0 0 4px var(--h-halo); }
 
+/* One column: the statue and vortex stand under the text, the city on the right */
 @media (max-width: 860px) {
-  .inner { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  /* Orbs at the right, high enough to clear the palace below */
-  .orbit { justify-items: end; padding-top: 1.5rem; padding-bottom: calc(var(--u) * 420); }
+  .hero { --statue-x: calc(var(--u) * 86); }
+  .inner { padding-bottom: calc(var(--u) * 470); }
+  .copy { padding-left: 0; }
+  .veil::before { background: radial-gradient(90% 46% at 40% 30%, rgb(6 13 41 / 0.6) 0%, rgb(6 13 41 / 0.28) 55%, transparent 85%); }
+  .veil::after { background: radial-gradient(90% 46% at 40% 30%, rgb(240 248 255 / 0.74) 0%, rgb(240 248 255 / 0.36) 55%, transparent 85%); }
 }

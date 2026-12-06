@@ -11,6 +11,7 @@ export function Footer() {
         <span>
           {site.footerNote} <a href={plain(site.sourceHref)}>View source</a>
         </span>
+        <p className="site-foot-fan">{site.fanNote}</p>
       </div>
     </footer>
   );

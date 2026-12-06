@@ -15,7 +15,9 @@ export function Nav() {
   const theme = useTheme();
   const progress = useRef<HTMLSpanElement>(null);
 
-  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
+  const toggleTheme = () => setTheme(theme === "light" ? "dark" : "light");
+  const current = theme === "light" ? site.themes.light : site.themes.dark;
+  const other = theme === "light" ? site.themes.dark : site.themes.light;
 
   // Scroll progress, shown as a water line under the bar
   useEffect(() => {
@@ -78,18 +80,28 @@ export function Nav() {
             ))}
           </ul>
         </nav>
-        {/* Says which mode is on; CSS picks the label from html[data-theme], so it is right before hydration */}
-        <button type="button" className={s.modeBtn} onClick={toggleTheme}>
-          <span className={s.modeLight}>
-            Light mode<span className="sr-only"> (switch to dark mode)</span>
+        {/* Names the theme that is on. CSS picks the icon and label from html[data-theme], so they are right before hydration */}
+        <button type="button" className={s.modeBtn} onClick={toggleTheme} title={`${current.name}: ${current.meaning}. Switch to ${other.name}.`}>
+          <span className={s.modeIcon} aria-hidden="true">
+            <svg className={s.moon} viewBox="0 0 24 24" focusable="false">
+              <path d="M19.6 15.1A8.3 8.3 0 0 1 8.9 4.4a8.3 8.3 0 1 0 10.7 10.7z" />
+              <path d="M16.6 4.2l.55 1.45 1.45.55-1.45.55-.55 1.45-.55-1.45-1.45-.55 1.45-.55z" />
+            </svg>
+            <svg className={s.sun} viewBox="0 0 24 24" focusable="false">
+              <circle cx="12" cy="12" r="4.4" />
+              <path d="M12 2.2v3M12 18.8v3M2.2 12h3M18.8 12h3M5.1 5.1l2.1 2.1M16.8 16.8l2.1 2.1M5.1 18.9l2.1-2.1M16.8 7.2l2.1-2.1" />
+            </svg>
           </span>
-          <span className={s.modeDark}>
-            Dark mode<span className="sr-only"> (switch to light mode)</span>
+          <span className={s.modeLabel}>
+            <span className={s.labelOusia}>
+              {site.themes.dark.name}
+              <span className="sr-only"> theme on, switch to {site.themes.light.name}</span>
+            </span>
+            <span className={s.labelPneuma}>
+              {site.themes.light.name}
+              <span className="sr-only"> theme on, switch to {site.themes.dark.name}</span>
+            </span>
           </span>
-          <svg className={s.mini} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <circle className={s.miniPneuma} cx="8.5" cy="8.5" r="5" />
-            <circle className={s.miniOusia} cx="15.5" cy="15.5" r="5" />
-          </svg>
         </button>
         <button
           type="button"

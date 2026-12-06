@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { display, masthead, mono, newsprint, sans } from "./fonts";
+import { display, hero, masthead, mono, newsprint, sans } from "./fonts";
 import { ThemeScript } from "@/components/ThemeScript";
 import { site } from "@/content/site";
 import "./globals.css";
@@ -11,20 +11,16 @@ export const metadata: Metadata = {
   openGraph: { title: site.title, description: site.description, type: "website" },
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef3f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#090c1f" },
-  ],
-};
+/* Browser chrome matches the top of the hero sky; setTheme updates it on a switch */
+export const viewport: Viewport = { themeColor: "#060d29" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      data-theme="light"
+      data-theme="dark"
       suppressHydrationWarning
-      className={`${sans.variable} ${mono.variable} ${display.variable} ${masthead.variable} ${newsprint.variable}`}
+      className={`${sans.variable} ${mono.variable} ${display.variable} ${hero.variable} ${masthead.variable} ${newsprint.variable}`}
     >
       <head>
         <ThemeScript />

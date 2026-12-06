@@ -1,0 +1,158 @@
+/* The landscape behind the hero. Colours are theme variables set on the hero
+   (see Hero.module.css): Ousia by night is the default, Pneuma by day. */
+
+.scene { position: absolute; inset: 0; z-index: -3; pointer-events: none; }
+
+/* Everything painted fades with the theme */
+.paint :is(path, rect, circle, line) { transition: fill 0.6s ease, stroke 0.6s ease, opacity 0.6s ease; }
+.paint stop { transition: stop-color 0.6s ease, stop-opacity 0.6s ease; }
+
+/* Light in the sky: warm golden-hour glow low on the right by day, cool moonlight high on the right by night */
+.sun { position: absolute; inset: 0; }
+.sun::before,
+.sun::after { content: ""; position: absolute; inset: 0; transition: opacity 0.6s ease; }
+.sun::before { background: radial-gradient(60% 42% at 80% 74%, rgb(255 214 150 / 0.75) 0%, rgb(255 226 178 / 0.25) 45%, transparent 72%); opacity: 0; }
+.sun::after { background: radial-gradient(42% 36% at 86% 12%, rgb(126 160 255 / 0.2) 0%, transparent 70%); opacity: 1; }
+:global([data-theme="light"]) .sun::before { opacity: 1; }
+:global([data-theme="light"]) .sun::after { opacity: 0; }
+
+/* The sky twinkles and drifts all the time: its own compositing layer keeps that from repainting the land */
+.sky {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  transform: translateX(calc(var(--px, 0) * -2px));
+  will-change: transform;
+}
+/* The land is pinned to the bottom and scales with the width, 1100–2000px; past that the land drawn beyond the box fills the sides */
+.land {
+  position: absolute; left: 50%; bottom: 0;
+  width: clamp(1100px, 100%, 2000px); height: auto; overflow: visible;
+  translate: -50% 0;
+}
+/* One column: slide the land so the city sits on the right of the screen */
+@media (max-width: 860px) {
+  .land,
+  .river { left: auto; right: calc(var(--u) * -150); translate: none; }
+}
+.layer { transform: translateX(calc(var(--px, 0) * var(--depth, 0px))); }
+/* The river lights: a strip along the bottom of the land, three sets on layers of their own */
+.river {
+  position: absolute; left: 50%; bottom: 0;
+  width: clamp(1100px, 100%, 2000px); height: auto; overflow: visible;
+  translate: -50% 0;
+  will-change: opacity;
+}
+
+/* ---------- Sky ---------- */
+/* Twinkles animate fill-opacity on groups: it is inherited, so each star is drawn straight to the canvas.
+   (Animating opacity on a group would make the browser paint it offscreen every frame.) */
+.stars { fill-opacity: var(--stars); transition: fill-opacity 0.6s ease; }
+.stars circle { fill: #ffffff; }
+.sparkles path { fill: #ffffff; opacity: var(--stars); transform-box: fill-box; transform-origin: center; }
+.cloudLight { fill: var(--cloud-lit); }
+.cloudShade { fill: var(--cloud-sh); }
+
+/* ---------- Mountains ---------- */
+.far .mLit { fill: var(--fa-lit); }
+.far .mShade { fill: var(--fa-sh); }
+.far .mDeep { fill: var(--fa-deep); }
+.far .snowLit { fill: var(--fa-snow); }
+.far .snowShade { fill: var(--fa-snow-sh); }
+.main .mLit { fill: var(--m-lit); }
+.main .mShade { fill: var(--m-sh); }
+.main .mDeep { fill: var(--m-deep); }
+.main .snowLit { fill: var(--m-snow); }
+.main .snowShade { fill: var(--m-snow-sh); }
+
+.fogEdge { stop-color: var(--fog); stop-opacity: 0; }
+.fogCore { stop-color: var(--fog); stop-opacity: var(--fog-core); }
+.fog { opacity: 0.85; }
+.fogLow { opacity: 0.7; }
+
+.hills { fill: var(--hill); }
+.pine { fill: var(--pine); }
+.pineLit { fill: var(--pine-lit); }
+
+/* ---------- City ---------- */
+.farCity { fill: var(--far-city); }
+.farCityLit { fill: var(--window); opacity: var(--far-lit); }
+.stone { fill: var(--stone); }
+.stoneHi,
+.stoneHiFill { fill: var(--stone-hi); }
+.stoneSh { fill: var(--stone-sh); }
+.slate { fill: var(--slate); }
+.dome { fill: var(--dome); }
+.domeLit { fill: var(--dome-hi); }
+/* Glass: turquoise by day, warm lamplight by night */
+.glass { fill: var(--window); }
+/* Lit glass gets a soft halo by night: a wide, faint stroke, cheaper than a blur in an animated drawing */
+.glow { fill: var(--win-glow); stroke: var(--win-glow); stroke-width: 7; stroke-opacity: 0.28; stroke-linejoin: round; opacity: var(--glow-o); }
+.frame { fill: none; stroke: var(--frame); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.trim { fill: none; stroke: var(--gold); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.awningA { fill: var(--dome); }
+.awningB { fill: var(--awning); }
+.clockFace { fill: var(--clock); stroke: var(--gold); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.hand { stroke: #2a2116; stroke-width: 1.2px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.cypress { fill: var(--pine); }
+.cypressLit { fill: var(--pine-lit); }
+.jet { fill: none; stroke: var(--jet); stroke-width: 1.4px; stroke-linecap: round; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.fountainGlow { opacity: var(--halo-o); }
+
+/* Lamps */
+.haloIn { stop-color: var(--lamp-glow); stop-opacity: 0.7; }
+.haloOut { stop-color: var(--lamp-glow); stop-opacity: 0; }
+.halo { opacity: var(--halo-o); }
+.post { fill: none; stroke: var(--iron); stroke-width: 1.5; }
+.lamp { fill: var(--lamp); }
+.ironFill { fill: var(--iron); }
+
+/* Embankment */
+.coping { fill: var(--stone-hi); }
+.embank { fill: var(--embank); }
+.courses { fill: none; stroke: var(--embank-line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.niche { fill: var(--niche); }
+
+/* ---------- River and bridge ---------- */
+.riverHi { stop-color: var(--river-hi); }
+.riverLo { stop-color: var(--river-lo); }
+.shimmer path { fill: none; stroke: var(--ripple); stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0.55; }
+.glints path { fill: none; stroke: var(--glint); stroke-width: 2.2; stroke-linecap: round; opacity: var(--glint-o); }
+
+.bridge { fill: var(--bridge); }
+.under { fill: var(--under); }
+.rings { fill: none; stroke: var(--bridge-hi); stroke-width: 2; opacity: 0.7; }
+.bridgeSh { fill: var(--bridge-sh); }
+.parapet { fill: var(--bridge-hi); }
+.copingLine { fill: none; stroke: var(--bridge-cap); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.fascia { fill: none; stroke: var(--bridge-sh); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.bank { fill: var(--grass-sh); }
+
+/* ---------- Commissioned paintings ---------- */
+.paintings { position: absolute; inset: 0; }
+.painting {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transition: opacity 0.6s ease;
+}
+.forOusia { opacity: 1; }
+.forPneuma { opacity: 0; }
+:global([data-theme="light"]) .forOusia { opacity: 0; }
+:global([data-theme="light"]) .forPneuma { opacity: 1; }
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .drift { animation: drift var(--dur) ease-in-out infinite alternate; }
+  :global(html:not([data-theme="light"])) .twinkle { animation: twinkle var(--dur) ease-in-out var(--delay) infinite; }
+  :global(html:not([data-theme="light"])) .sparkles path { animation: sparkle var(--dur) ease-in-out var(--delay) infinite; }
+  /* Each set of river lights fades out and back in a third of a cycle after the last */
+  .river { animation: lap 5.4s ease-in-out infinite; }
+  .river[data-set="1"] { animation-delay: -1.8s; }
+  .river[data-set="2"] { animation-delay: -3.6s; }
+  .jet { animation: pour 1.3s linear infinite; }
+}
+@keyframes drift { to { transform: translateX(var(--drift)); } }
+@keyframes twinkle { 50% { fill-opacity: 0.2; } }
+@keyframes sparkle {
+  0%, 100% { transform: scale(0.4); opacity: 0.2; }
+  50% { transform: scale(1); opacity: 1; }
+}
+@keyframes lap { 50% { opacity: 0.12; } }
+@keyframes pour { to { stroke-dashoffset: -12; } }
