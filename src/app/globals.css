@@ -132,6 +132,8 @@ body {
   text-rendering: optimizeLegibility;
   transition: background-color 0.6s ease, color 0.6s ease;
 }
+/* A theme switch runs on the hero's pace, so the page below meets the hero without a seam */
+html[data-switching] body { transition-duration: 800ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
 
 h1, h2, h3, h4 { margin: 0; color: var(--ink); text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }

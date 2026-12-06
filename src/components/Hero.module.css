@@ -53,10 +53,14 @@
 /* Scrolled out of view: every animation in the hero holds still (set by HeroScene) */
 .hero[data-idle] * { animation-play-state: paused !important; }
 
-/* Fade into the page below */
+/* Fade into the page below. A flat colour under a mask, not a gradient, so the
+   colour can transition with the canvas instead of flipping at the switch. */
 .hero::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; z-index: 0; pointer-events: none;
-  background: linear-gradient(180deg, transparent, var(--bg));
+  background-color: var(--bg);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000);
+  mask-image: linear-gradient(180deg, transparent, #000);
+  transition: background-color 800ms var(--ease);
 }
 
 /* ---------- Text on the left, the vortices on the right ---------- */
