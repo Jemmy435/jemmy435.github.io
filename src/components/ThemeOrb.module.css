@@ -1,0 +1,209 @@
+/* The hero orb. Positions are percentages of a square box. Back to front:
+   aura, swirl (two turning texture layers per theme), core (black hole or
+   star), flash, shockwave, sparkles.
+
+   Each theme's form has an "arriving" and a "leaving" state, and each state
+   carries its own timing, so a switch reads as a sequence: the old form
+   collapses into the core (ease-in, fast), then the new one blooms out of it
+   (ease-out, slower). The vortex whirls one step clockwise on every switch
+   (--turn, counted on <html> by setTheme), so it never winds backwards. */
+
+.stage {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --in: cubic-bezier(0.55, 0, 0.85, 0.3);
+  --pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative; aspect-ratio: 1;
+}
+
+.bob,
+.sway,
+.tilt { position: absolute; inset: 0; display: block; }
+
+/* ---------- Aura ---------- */
+.auraWrap {
+  position: absolute; inset: -20%; display: block;
+  translate: calc(var(--px, 0) * 5px) calc(var(--py, 0) * 5px);
+  transition: scale 700ms var(--ease);
+}
+.stage[data-hot] .auraWrap { scale: 1.08; }
+.aura { position: absolute; inset: 0; display: block; border-radius: 50%; transition: opacity 900ms var(--ease); }
+.aura.ou {
+  background: radial-gradient(closest-side,
+    rgb(109 74 255 / 0.55) 0%, rgb(88 70 236 / 0.32) 38%, rgb(60 52 190 / 0.14) 62%, rgb(49 46 129 / 0.05) 82%, rgb(49 46 129 / 0) 100%);
+}
+.aura.pn {
+  background: radial-gradient(closest-side,
+    rgb(255 232 170 / 0.9) 0%, rgb(252 216 132 / 0.48) 38%, rgb(245 204 110 / 0.2) 62%, rgb(245 204 110 / 0.06) 82%, rgb(245 204 110 / 0) 100%);
+  opacity: 0;
+}
+:global([data-theme="light"]) .aura.ou { opacity: 0; }
+:global([data-theme="light"]) .aura.pn { opacity: 1; }
+
+/* ---------- The switch: only the round middle takes the pointer ---------- */
+.orb {
+  position: absolute; inset: 0; display: block;
+  margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit;
+  cursor: pointer; pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.hit { position: absolute; inset: 16%; z-index: 3; display: block; border-radius: 50%; pointer-events: auto; }
+.orb:focus-visible { outline: none; }
+.orb:focus-visible .hit { box-shadow: 0 0 0 2px var(--aqua); }
+
+/* ---------- Swirl ---------- */
+.swirl {
+  position: absolute; inset: 0; display: block;
+  translate: calc(var(--px, 0) * 10px) calc(var(--py, 0) * 10px);
+}
+.whirl {
+  position: absolute; inset: 0; display: block;
+  rotate: calc(var(--turn, 0) * 140deg);
+  transition: rotate 1150ms var(--ease);
+}
+.form,
+.spin { position: absolute; inset: 0; display: block; }
+.tex,
+.echo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
+/* A larger, fainter copy turning more slowly gives the swirl depth */
+.echo { scale: 1.22; rotate: 64deg; opacity: 0.36; }
+
+/* Arriving: blooms out of the core once the old form has gone in */
+.form.ou,
+:global([data-theme="light"]) .form.pn {
+  opacity: 1; scale: 1;
+  transition: opacity 700ms var(--ease) 180ms, scale 950ms var(--ease) 160ms;
+}
+/* Leaving: collapses into the core, faster and faster */
+.form.pn,
+:global([data-theme="light"]) .form.ou {
+  opacity: 0; scale: 0.22;
+  transition: opacity 420ms var(--in), scale 440ms var(--in);
+}
+
+/* ---------- Core: a black hole for Ousia, a star for Pneuma ---------- */
+.coreWrap {
+  position: absolute; inset: 37%; display: block;
+  translate: calc(var(--px, 0) * 16px) calc(var(--py, 0) * 16px);
+}
+.core,
+.twinkle,
+.turn { position: absolute; inset: 0; display: block; }
+.core svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.core.ou,
+:global([data-theme="light"]) .core.pn {
+  opacity: 1; scale: 1;
+  transition: opacity 420ms ease 250ms, scale 720ms var(--pop) 230ms;
+}
+.core.pn,
+:global([data-theme="light"]) .core.ou {
+  opacity: 0; scale: 0;
+  transition: opacity 260ms var(--in), scale 300ms var(--in);
+}
+.photon { position: absolute; inset: 19%; display: block; border-radius: 50%; border: 1.3px solid rgb(185 168 255 / 0.85); }
+
+/* ---------- The moment of change ---------- */
+.flash {
+  position: absolute; inset: 26%; display: block; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgb(240 236 255 / 0.95), rgb(167 139 255 / 0.5) 45%, rgb(167 139 255 / 0) 100%);
+}
+:global([data-theme="light"]) .flash {
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.98), rgb(255 226 150 / 0.55) 45%, rgb(255 226 150 / 0) 100%);
+}
+.shock { position: absolute; inset: 0; display: block; pointer-events: none; }
+.shock i { position: absolute; inset: 30%; display: block; border-radius: 50%; border: 2px solid #b9a8ff; opacity: 0; }
+.shock i:last-child { border-width: 1px; }
+:global([data-theme="light"]) .shock i { border-color: #eaa823; }
+
+/* ---------- Sparkles on three orbits ---------- */
+.sparks {
+  position: absolute; inset: 0; display: block; pointer-events: none;
+  color: #efeaff; transition: color 700ms var(--ease);
+  translate: calc(var(--px, 0) * 22px) calc(var(--py, 0) * 22px);
+}
+:global([data-theme="light"]) .sparks { color: #e6a325; }
+.orbitA,
+.orbitB,
+.orbitC { position: absolute; inset: 0; display: block; }
+.spark {
+  position: absolute; display: block; width: calc(var(--size) * 2); height: calc(var(--size) * 2);
+  margin: calc(var(--size) * -1) 0 0 calc(var(--size) * -1);
+}
+.spark svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.dot {
+  width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, currentColor 0 45%, transparent 100%);
+}
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bob { animation: bob 8s ease-in-out infinite; }
+  .sway { animation: sway 8s ease-in-out infinite; }
+  .tilt { animation: tilt 8s ease-in-out infinite; }
+  .aura { animation: breathe 6s ease-in-out infinite alternate; }
+  .spin { animation: spin 60s linear infinite; }
+  .spin.slow { animation-duration: 110s; }
+  .twinkle { animation: star 5s ease-in-out infinite alternate; }
+  .turn { animation: star-turn 9s ease-in-out infinite alternate; }
+  .photon { animation: photon 3.6s ease-in-out infinite alternate; }
+  .orbitA { animation: spin 46s linear infinite; }
+  .orbitB { animation: spin 70s linear infinite reverse; }
+  .orbitC { animation: spin 96s linear infinite; }
+  .spark { animation: twinkle var(--period) ease-in-out var(--delay) infinite; }
+  :global(html[data-switching]) .flash { animation: flash 800ms ease-out; }
+  :global(html[data-switching]) .shock i { animation: shock 1000ms var(--ease) 120ms; }
+  :global(html[data-switching]) .shock i:last-child { animation-delay: 260ms; }
+  :global(html[data-switching]) .sparks { animation: burst 900ms var(--ease); }
+}
+/* Reduced motion: nothing turns or drifts, and the switch is a plain crossfade */
+@media (prefers-reduced-motion: reduce) {
+  .form,
+  .core { scale: 1 !important; transition: opacity 500ms ease !important; }
+  .whirl { transition: none; }
+}
+
+/* The drift of calm water: each axis on its own stops, one property per wrapper
+   (minifiers fold translate, rotate and scale into transform in a shared block) */
+@keyframes bob {
+  0%, 100% { translate: 0 -8px; }
+  50% { translate: 0 8px; }
+}
+@keyframes sway {
+  0%, 100% { translate: -2px 0; }
+  25% { translate: 5px 0; }
+  50% { translate: -5px 0; }
+  75% { translate: 3px 0; }
+}
+@keyframes tilt {
+  0%, 100% { rotate: 1.2deg; }
+  25% { rotate: -1deg; }
+  50% { rotate: 1.8deg; }
+  75% { rotate: -1.8deg; }
+}
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes breathe { from { scale: 0.96; } to { scale: 1.04; } }
+@keyframes star { from { scale: 0.94; } to { scale: 1.06; } }
+@keyframes star-turn { from { rotate: -8deg; } to { rotate: 8deg; } }
+@keyframes photon {
+  from { scale: 1; opacity: 0.9; }
+  to { scale: 1.08; opacity: 0.35; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; scale: 0.5; }
+  50% { opacity: 1; scale: 1; }
+}
+@keyframes flash {
+  0% { opacity: 0; scale: 0.3; }
+  22% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 1.5; }
+}
+@keyframes shock {
+  0% { opacity: 0; scale: 0.35; }
+  12% { opacity: 0.9; }
+  100% { opacity: 0; scale: 1.9; }
+}
+@keyframes burst {
+  0% { scale: 1; }
+  35% { scale: 1.2; }
+  100% { scale: 1; }
+}

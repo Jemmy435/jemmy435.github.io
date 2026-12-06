@@ -223,13 +223,20 @@ export interface HeroArt {
     /** CSS object-position: the part of the painting kept in view when the screen crops it. */
     focus?: string;
   };
-  /** The two orbs of the theme switch: square, transparent, centred. */
+  /**
+   * The orb's swirl, one per theme: square, transparent, centred, the energy
+   * fading out before the edges. Keep the very centre dark or clear: the core
+   * (a black hole, a star) is drawn on top. Without a file the built-in
+   * texture in public/orb/ is used.
+   */
   vortex: ArtPair;
 }
 
 /** A slot after the build has looked for its files: a URL, or null to draw the built-in layer. */
 export interface ResolvedPair { ousia: string | null; pneuma: string | null }
+/** The orb's swirl per theme: a commissioned picture, or the built-in texture. */
+export interface ResolvedOrb { ousia: string; pneuma: string }
 export interface ResolvedHeroArt {
   backdrop: ResolvedPair & { focus: string };
-  vortex: ResolvedPair;
+  orb: ResolvedOrb;
 }

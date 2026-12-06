@@ -23,12 +23,22 @@ function find(name?: string): string | null {
   return `${BASE}/art/${encodeURIComponent(path.basename(full))}?v=${v}`;
 }
 
+/** A texture that ships with the site (public/orb/, made by scripts/make-orbs.py). */
+function builtin(file: string): string {
+  const full = path.join(process.cwd(), "public", "orb", file);
+  const v = createHash("sha1").update(fs.readFileSync(full)).digest("hex").slice(0, 8);
+  return `${BASE}/orb/${file}?v=${v}`;
+}
+
 const pair = (p: ArtPair): ResolvedPair => ({ ousia: find(p.ousia), pneuma: find(p.pneuma) });
 
 export function resolveHeroArt(): ResolvedHeroArt {
   const { backdrop, vortex } = heroArt;
   return {
     backdrop: { ...pair(backdrop), focus: backdrop.focus ?? "50% 50%" },
-    vortex: pair(vortex),
+    orb: {
+      ousia: find(vortex.ousia) ?? builtin("ousia.webp"),
+      pneuma: find(vortex.pneuma) ?? builtin("pneuma.webp"),
+    },
   };
 }

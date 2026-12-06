@@ -4,8 +4,8 @@
 
    Three orbs, each a radial gradient blurred by 120px (blur-[120px] in the markup, on the still
    gradient layers so the blur is drawn once; the drift and the swap move the blurred result):
-   one  the leading aura: twilight violet (Ousia) behind the amplifier / sky cyan (Pneuma) low on the left
-   two  its counterpart: sapphire indigo (Ousia) low on the left / champagne gold (Pneuma) behind the amplifier
+   one  the leading aura: twilight violet (Ousia) behind the energy orb / sky cyan (Pneuma) low on the left
+   two  its counterpart: sapphire indigo (Ousia) low on the left / champagne gold (Pneuma) behind the energy orb
    three a faint highlight: periwinkle (Ousia) / sky cyan (Pneuma), high on the left
    Switching sends one and two across to trade places with a soft pulse while the colours crossfade. */
 
@@ -28,11 +28,11 @@
 :global([data-theme="light"]) .pn { opacity: var(--pn-o, 1); }
 :global([data-theme="light"]) .ou { opacity: 0; }
 
-/* Ousia: violet behind the amplifier, sapphire low on the left, a breath of periwinkle up high */
+/* Ousia: violet behind the energy orb, sapphire low on the left, a breath of periwinkle up high */
 .one { --size: 66vmax; --x: 74%; --y: 32%; --ou: #2e1f5e; --pn: #dceaf8; }
 .two { --size: 60vmax; --x: 18%; --y: 82%; --ou: #182b5c; --pn: #f5e2b8; }
 .three { --size: 40vmax; --x: 38%; --y: 22%; --ou: #8e9eff; --ou-o: 0.13; --pn: #dceaf8; --pn-o: 0.75; }
-/* Pneuma: the two main orbs trade places, champagne gold coming round behind the amplifier */
+/* Pneuma: the two main orbs trade places, champagne gold coming round behind the energy orb */
 :global([data-theme="light"]) .one { --x: 18%; --y: 82%; }
 :global([data-theme="light"]) .two { --x: 74%; --y: 32%; }
 :global([data-theme="light"]) .three { --x: 46%; --y: 18%; }

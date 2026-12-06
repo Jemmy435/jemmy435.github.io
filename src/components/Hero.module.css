@@ -1,5 +1,5 @@
 /* The hero, back to front: the canvas (this element), the ambient orbs and the
-   pointer glow (HeroScene), then the text and the amplifier (Amplifier.tsx).
+   pointer glow (HeroScene), then the text and the energy orb (ThemeOrb.tsx).
 
    Ousia, the night theme, is the default; Pneuma, the day theme, applies under
    [data-theme="light"]. Switching takes 800ms on --ease. */
@@ -63,7 +63,7 @@
   transition: background-color 800ms var(--ease);
 }
 
-/* ---------- Text on the left, the amplifier on the right ---------- */
+/* ---------- Text on the left, the orb on the right ---------- */
 .inner {
   position: relative; z-index: 1; flex: 1;
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: center;
@@ -72,9 +72,9 @@
 }
 .copy { padding-top: clamp(0rem, 1vw, 1rem); max-width: 40rem; }
 .orbit { display: grid; place-items: center; }
-/* The orb is 70% of this width: about 280–330px across on desktop. Sized by the
-   screen's height too, so the pedestal stays on screen. Nudged toward the name. */
-.amp { width: clamp(300px, min(40vw, 52svh), 470px); translate: calc(-1 * clamp(0px, 3vw, 44px)) 0; }
+/* The orb's box; its dense swirl is about 70% of this. Sized by the screen's
+   height too, so it stays on screen. Nudged toward the name. */
+.orb { width: clamp(300px, min(38vw, 64svh), 540px); translate: calc(-1 * clamp(0px, 2vw, 32px)) 0; }
 
 .where {
   display: inline-flex; align-items: center; gap: 0.4rem;
@@ -122,8 +122,8 @@
 .textLinks { display: inline-flex; gap: 1.1rem; margin-left: 0.35rem; }
 .textLinks a { color: var(--h-link); font-weight: 500; transition: color 0.2s ease; }
 
-/* One column: the text, then the amplifier, centred */
+/* One column: the text, then the orb, centred */
 @media (max-width: 860px) {
   .inner { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; padding-bottom: 2.5rem; }
-  .amp { width: clamp(250px, 74vw, 340px); translate: none; }
+  .orb { width: clamp(260px, 84vw, 400px); translate: none; }
 }

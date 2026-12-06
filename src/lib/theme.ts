@@ -22,6 +22,7 @@ export function useTheme(): Theme | null {
 }
 
 let settle = 0;
+let turns = 0;
 
 /** Each theme's hero canvas, for the browser's toolbar colour on phones. */
 export const CHROME = { light: "#f4f7fa", dark: "#0d1126" } as const;
@@ -35,6 +36,8 @@ export function setTheme(next: Theme) {
   // While this is set, buttons and links fade at the switch's pace instead of their quick hover timing,
   // and the hero's ambient orbs swell as they cross (800ms)
   html.dataset.switching = "";
+  // Every switch winds the hero orb's vortex one step further clockwise (--turn)
+  html.style.setProperty("--turn", String(++turns));
   window.clearTimeout(settle);
   settle = window.setTimeout(() => delete html.dataset.switching, 900);
   html.dataset.theme = next;
