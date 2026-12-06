@@ -2,7 +2,7 @@
 .item { display: grid; grid-template-columns: 150px 26px minmax(0, 1fr); column-gap: 1.25rem; }
 
 .when { padding-top: 0.15rem; text-align: right; font-size: 0.92rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.when small { display: block; font-size: 0.84rem; opacity: 0.85; }
+.when small { display: block; font-size: 0.84rem; font-weight: 500; opacity: 0.85; }
 
 .rail { position: relative; }
 .rail::before {

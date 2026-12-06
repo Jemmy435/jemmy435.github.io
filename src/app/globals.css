@@ -11,7 +11,6 @@
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --animate-twinkle: twinkle 3.2s ease-in-out infinite;
-  --animate-stream: stream 1.6s linear infinite;
 }
 /* Theme planets: the vortex turns, sparkles twinkle */
 @keyframes vortex-cw { to { transform: rotate(360deg); } }
@@ -24,7 +23,6 @@
   0%, 100% { transform: scale(0.88); opacity: 0.7; }
   50% { transform: scale(1.12); opacity: 1; }
 }
-@keyframes stream { to { background-position: 0 40px, 0 0; } }
 
 /* =====================================================================
    Theme tokens.
@@ -54,6 +52,10 @@
   --brass-lo: #7a5a1c;
   --brass-ink: #765718;
   --brass-soft: #f1e7d0;
+  /* Energy in the conduits: Pneuma gold by day */
+  --energy: #dea126;
+  --energy-hi: #ffe7a3;
+  --energy-glow: rgb(240 186 60 / 0.55);
   --glow: #e9b949;
   --glow-soft: #fbefcb;
   --stream: #38bdf8;
@@ -69,6 +71,8 @@
   --news-ink: #1d1b17;
   --news-muted: #55514a;
   --news-rule: #1d1b17;
+  --news-bar: #1d1b17;
+  --news-bar-ink: #f1eee6;
 }
 
 [data-theme="dark"] {
@@ -92,6 +96,10 @@
   --brass-lo: #8a6a2c;
   --brass-ink: #e3c88a;
   --brass-soft: #2b2617;
+  /* Ousia violet-blue by night */
+  --energy: #7a70f2;
+  --energy-hi: #cbc4ff;
+  --energy-glow: rgb(122 112 242 / 0.6);
   --glow: #8f7dff;
   --glow-soft: #231d55;
   --stream: #818cf8;
@@ -102,11 +110,14 @@
   --panel-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 48px -28px rgb(0 0 0 / 0.7);
   --horizon: #17173d;
   /* Newspaper: night edition */
-  --paper: #14182f;
-  --paper-2: #1b2040;
-  --news-ink: #ebe5d4;
-  --news-muted: #aaa491;
-  --news-rule: #ebe5d4;
+  /* Night edition: charcoal-slate stock, warm off-white ink, gold rules */
+  --paper: #23262d;
+  --paper-2: #2c3038;
+  --news-ink: #efe6d2;
+  --news-muted: #bdb197;
+  --news-rule: #c9a65e;
+  --news-bar: #c9a65e;
+  --news-bar-ink: #1d1f24;
 }
 
 /* =====================================================================
@@ -147,7 +158,7 @@ svg { flex: none; }
 :focus-visible { outline: 2px solid var(--aqua); outline-offset: 3px; border-radius: 6px; }
 }
 
-.display { font-family: var(--font-display), "Bodoni 72", "Didot", Georgia, serif; font-optical-sizing: auto; }
+.display { font-family: var(--font-display), "Libre Baskerville", Baskerville, Georgia, serif; font-weight: 700; letter-spacing: -0.02em; }
 
 .wrap { width: min(1120px, 100% - 2 * clamp(1.1rem, 4vw, 2.5rem)); margin-inline: auto; }
 
@@ -218,7 +229,7 @@ svg { flex: none; }
 
 .status {
   display: inline-flex; align-items: center; gap: 0.5rem; color: var(--muted);
-  font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.76rem; letter-spacing: 0.01em;
+  font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.76rem; font-weight: 500; letter-spacing: 0.01em;
 }
 .status::before {
   content: ""; width: 6px; height: 6px; transform: rotate(45deg);
@@ -234,7 +245,7 @@ svg { flex: none; }
 .facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.35rem; padding: 0.85rem 1rem 0.9rem; min-width: 0; }
 .facts div + div { border-left: 1px solid var(--card-line); }
 .facts div:first-child { padding-left: 0; }
-.facts dt { color: var(--muted); font-size: 0.84rem; line-height: 1.35; }
+.facts dt { color: var(--muted); font-size: 0.84rem; font-weight: 500; line-height: 1.35; }
 .facts dd { margin: 0; }
 @media (max-width: 640px) {
   .facts { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -246,7 +257,7 @@ svg { flex: none; }
 
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .chips li {
-  padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.82rem;
+  padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.82rem; font-weight: 500;
   color: var(--body); background: var(--surface-2); border: 1px solid var(--line);
 }
 
@@ -270,7 +281,7 @@ svg { flex: none; }
 }
 .node:hover { border-color: color-mix(in srgb, var(--stream) 60%, var(--line)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--stream) 16%, transparent); }
 .node strong { display: block; font-size: 0.92rem; font-weight: 600; line-height: 1.3; color: var(--ink); }
-.node > span { display: block; margin-top: 0.2rem; font-size: 0.82rem; line-height: 1.42; color: var(--muted); }
+.node > span { display: block; margin-top: 0.2rem; font-size: 0.82rem; font-weight: 500; line-height: 1.42; color: var(--muted); }
 
 /* Hydro-optic channel: a slim glass conduit with gold hairlines; light streaks run through it */
 .pipe {

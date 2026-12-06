@@ -24,10 +24,17 @@
   --door: #3e6187;
   --window: #5a82a6;
   --trim: #c9a043;
-  --metal: #c3d1dc;
   --slit: #34506b;
   --iron: #3f556b;
   --hill: #7aa49a;
+  --zinc: #6c8db2;
+  --terrace: #e3ded1;
+  --quay: #d5cfbf;
+  --ledge: rgb(110 98 72 / 0.32);
+  --city: #cfdae5;
+  --city-roof: #a3b8cc;
+  --falls: rgb(255 255 255 / 0.95);
+  --sheet: rgb(150 200 232 / 0.9);
   --lake-hi: #b0d5ec;
   --lake-lo: #5f9ccb;
   --depth: #6aa3cf;
@@ -39,9 +46,7 @@
   --floor-hi: #ece6d9;
   --floor-lo: #d8cfbd;
   --joint: rgb(110 90 60 / 0.16);
-  --cypress: #34605a;
   --bush: #5f8e6f;
-  --bush-front: #4c7b5d;
   --folk: #2f465b;
   --parasol: #e2b552;
   --water: #8fd3f0;
@@ -86,10 +91,17 @@
   --door: #141738;
   --window: #181c47;
   --trim: #d3b06b;
-  --metal: #2e3576;
   --slit: #9fe8ff;
   --iron: #0b0e29;
   --hill: #121640;
+  --zinc: #2a3071;
+  --terrace: #1c204c;
+  --quay: #20245a;
+  --ledge: rgb(150 160 255 / 0.18);
+  --city: #171b44;
+  --city-roof: #1e2254;
+  --falls: rgb(190 205 255 / 0.85);
+  --sheet: rgb(120 150 255 / 0.3);
   --lake-hi: #23266a;
   --lake-lo: #0a0d2b;
   --depth: #0c0f30;
@@ -101,9 +113,7 @@
   --floor-hi: #181b44;
   --floor-lo: #0d1031;
   --joint: rgb(150 160 255 / 0.12);
-  --cypress: #0a0e2a;
   --bush: #111739;
-  --bush-front: #0d1230;
   --folk: #070a1f;
   --parasol: #3b2f6b;
   --water: #67e8f9;
@@ -198,12 +208,24 @@
 .rock { fill: var(--rock); }
 .rockLit { fill: var(--rock-lit); }
 .hill { fill: var(--hill); }
+.terrace { fill: var(--terrace); }
+.quay { fill: var(--quay); }
+.ledge { fill: none; stroke: var(--ledge); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.zinc { fill: var(--zinc); }
+.city { fill: var(--city); }
+.cityRoof { fill: var(--city-roof); }
+.cityLit { fill: #ffd27a; opacity: 0; }
+:global([data-theme="dark"]) .cityLit { opacity: 0.55; }
+
+/* Waterfall from the aqueduct */
+.sheet { fill: var(--sheet); }
+.falls { fill: none; stroke: var(--falls); stroke-width: 1.4px; stroke-dasharray: 7 5; vector-effect: non-scaling-stroke; }
+.foam { fill: var(--falls); opacity: 0.7; }
 .wall { fill: var(--wall); }
 .wallShade { fill: var(--wall-shade); }
 .roof { fill: var(--roof); }
 .glass { fill: var(--glass); }
 .door { fill: var(--door); }
-.metal { fill: var(--metal); }
 .slit { fill: var(--slit); }
 .window { fill: var(--window); }
 .ribs,
@@ -268,8 +290,6 @@
 .railShade { fill: var(--rail-shade); }
 .joints { fill: none; stroke: var(--joint); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .bush { fill: var(--bush); }
-.bushFront { fill: var(--bush-front); }
-.cypress { fill: var(--cypress); }
 .stone { fill: var(--stone); stroke: rgb(var(--edge) / 0.3); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .pool { fill: var(--water); }
 .jet { fill: none; stroke: var(--water); stroke-width: 1.6px; stroke-linecap: round; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
@@ -278,8 +298,11 @@
 :global([data-theme="dark"]) .fountainGlow { opacity: 1; }
 
 .post { fill: none; stroke: var(--iron); stroke-width: 1.8; }
+.arm { fill: none; stroke: var(--iron); stroke-width: 2.2; stroke-linecap: round; }
+.scroll { fill: none; stroke: var(--iron); stroke-width: 1; }
+.globe { fill: var(--lantern); stroke: var(--iron); stroke-width: 0.6; }
+.pedestal { fill: var(--rail); stroke: var(--rail-shade); stroke-width: 1; }
 .ironFill { fill: var(--iron); }
-.lantern { fill: var(--lantern); }
 .halo { opacity: 0; }
 :global([data-theme="dark"]) .halo { opacity: 1; }
 
@@ -304,6 +327,7 @@
   .bob { animation: bob 6s ease-in-out infinite; }
   .shimmer path { animation: shimmer var(--dur) ease-in-out var(--delay) infinite; }
   .jet { animation: pour 1.4s linear infinite; }
+  .falls { animation: fall 0.9s linear infinite; }
   :global([data-theme="dark"]) .flicker { animation: lights var(--dur) ease-in-out var(--delay) infinite; }
   :global([data-theme="dark"]) .fireflies circle { animation: firefly var(--dur) ease-in-out var(--delay) infinite; }
 }
@@ -321,6 +345,7 @@
 @keyframes flow { to { stroke-dashoffset: -36; } }
 @keyframes rise { to { stroke-dashoffset: 18; } }
 @keyframes pour { to { stroke-dashoffset: -14; } }
+@keyframes fall { to { stroke-dashoffset: -24; } }
 /* The pod runs right to left along the viaduct and fades out at each end */
 @keyframes pod {
   0% { transform: translateX(766px); opacity: 0; }

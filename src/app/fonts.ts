@@ -18,11 +18,12 @@ export const mono = localFont({
   display: "swap",
 });
 
-/** Bodoni Moda: a Didone with an optical-size axis. Only for the name in the hero and the newspaper. */
+/** Libre Baskerville Bold: sturdy transitional serif for the name in the hero, the nav badge and the
+    newspaper headlines. Its heavier hairlines hold up on 1080p and other non-Retina screens. */
 export const display = localFont({
-  src: "../fonts/BodoniModa-Variable.woff2",
+  src: "../fonts/LibreBaskerville-Bold.woff2",
   variable: "--font-display",
-  weight: "400 900",
+  weight: "700",
   display: "swap",
 });
 

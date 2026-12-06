@@ -169,6 +169,8 @@ export interface SecurityArea {
 export interface Gazette {
   masthead: string;
   motto: string;
+  /** Year shown either side of the crest. */
+  established: string;
   issue: string;
   place: string;
   edition: string;

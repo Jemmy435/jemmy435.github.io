@@ -8,6 +8,7 @@ import { Skills } from "@/components/Skills";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { ScrollSpin } from "@/components/ScrollSpin";
+import { ScrollConduit } from "@/components/ScrollConduit";
 
 export default function Home() {
   return (
@@ -15,7 +16,7 @@ export default function Home() {
       <a className="skip" href="#main">Skip to content</a>
       <ScrollSpin />
       <Nav />
-      <main id="main">
+      <main id="main" className="relative">
         <Hero />
         <div className="wrap ship">
           <PipelineDemo />
@@ -25,6 +26,7 @@ export default function Home() {
         <Timeline />
         <Skills />
         <Contact />
+        <ScrollConduit />
       </main>
       <Footer />
     </div>

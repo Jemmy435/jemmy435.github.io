@@ -13,7 +13,8 @@ export const security: SecurityProgram = {
   gazette: {
     masthead: "The Annex Gazette",
     motto: "Every control on the record",
-    issue: "No. 4",
+    established: "2025",
+    issue: "Vol. II, No. 4",
     place: "Batam, Indonesia",
     edition: "ISO/IEC 27001:2022 edition",
   },

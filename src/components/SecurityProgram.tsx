@@ -5,10 +5,45 @@ import { security } from "@/content/security";
 import { profile } from "@/content/profile";
 import { Diagram } from "./Diagram";
 import { T } from "./Text";
+import { gearPath } from "@/lib/gear";
 import { SectionHeading } from "./SectionHeading";
 import s from "./SecurityProgram.module.css";
 
 const LETTERS = "ABCDEFGH";
+
+/* The paper's crest: a water drop and a four-point star in a toothed ring, between two laurel sprigs. */
+const RING = gearPath(18, 19, 17.2);
+const LAUREL = (() => {
+  const leaves: Array<{ x: number; y: number; a: number }> = [];
+  for (let i = 0; i < 5; i++) {
+    const t = 0.15 + i * 0.19;
+    // Along the curve from (-21, 15) through (-31, 3) to (-25, -12)
+    const x = (1 - t) ** 2 * -21 + 2 * (1 - t) * t * -31 + t * t * -25;
+    const y = (1 - t) ** 2 * 15 + 2 * (1 - t) * t * 3 + t * t * -12;
+    leaves.push({ x: +x.toFixed(1), y: +y.toFixed(1), a: -60 + i * 22 });
+  }
+  return leaves;
+})();
+
+function Crest({ className }: { className?: string }) {
+  const sprig = (
+    <g fill="currentColor">
+      <path d="M-21 15 Q-31 3 -25 -12" fill="none" stroke="currentColor" strokeWidth="1" />
+      {LAUREL.map((l) => <ellipse key={l.a} cx={l.x} cy={l.y} rx="3.6" ry="1.5" transform={`rotate(${l.a} ${l.x} ${l.y})`} />)}
+    </g>
+  );
+  return (
+    <svg viewBox="-34 -24 68 48" className={className} aria-hidden="true" focusable="false">
+      {sprig}
+      <g transform="scale(-1 1)">{sprig}</g>
+      <path d={RING} fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" />
+      <circle r="13.6" fill="none" stroke="currentColor" strokeWidth="0.8" />
+      <path d="M0 -7.5 C3.6 -2.6 5.6 0.6 5.6 3.4 A5.6 5.6 0 0 1 -5.6 3.4 C-5.6 0.6 -3.6 -2.6 0 -7.5 Z" fill="currentColor" />
+      <path d="M-2.6 2.4 Q-2.8 5 -0.6 6.1" fill="none" stroke="var(--paper)" strokeWidth="0.9" strokeLinecap="round" />
+      <path d="M0 -13 L0.9 -10.9 L3 -10 L0.9 -9.1 L0 -7 L-0.9 -9.1 L-3 -10 L-0.9 -10.9 Z" fill="currentColor" transform="translate(0 0.4) scale(0.8)" />
+    </svg>
+  );
+}
 
 /** The four security areas printed as sections of a newspaper. */
 export function SecurityProgram() {
@@ -48,6 +83,11 @@ export function SecurityProgram() {
               <p className={s.ear}><b>{ears[0].value}</b>{ears[0].label}</p>
             )}
             <div className={s.nameplate}>
+              <p className={s.crestRow}>
+                <span>Est.</span>
+                <Crest className={s.crest} />
+                <span>{gazette.established}</span>
+              </p>
               <p className={s.title}>{gazette.masthead}</p>
               <p className={s.motto}>{gazette.motto}</p>
             </div>

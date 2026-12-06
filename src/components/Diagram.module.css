@@ -21,14 +21,14 @@ figcaption.caption {
 }
 figcaption.caption b { font-style: normal; font-weight: 700; color: var(--news-ink); }
 
-.note { margin-top: 0.6rem; font-size: 0.84rem; color: var(--muted); }
+.note { margin-top: 0.6rem; font-size: 0.84rem; font-weight: 500; color: var(--muted); }
 
 .steps,
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .steps li,
 .chips li {
   display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.38rem 0.7rem; border-radius: 4px;
-  font-size: 0.85rem; background: var(--surface); border: 1px solid var(--line); color: var(--body);
+  font-size: 0.85rem; font-weight: 500; background: var(--surface); border: 1px solid var(--line); color: var(--body);
 }
 .chips li::before { content: ""; width: 5px; height: 5px; transform: rotate(45deg); background: var(--stream); }
 .steps { counter-reset: st; }
@@ -39,20 +39,20 @@ figcaption.caption b { font-style: normal; font-weight: 700; color: var(--news-i
 }
 
 /* Node extras */
-.meta { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.3rem; font-size: 0.78rem; font-style: normal; color: var(--brass-ink); }
-.jobSteps { margin-top: 0.55rem; padding-left: 1.1rem; display: grid; gap: 0.25rem; font-size: 0.8rem; line-height: 1.4; color: var(--body); }
+.meta { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.3rem; font-size: 0.78rem; font-weight: 500; font-style: normal; color: var(--brass-ink); }
+.jobSteps { margin-top: 0.55rem; padding-left: 1.1rem; display: grid; gap: 0.25rem; font-size: 0.8rem; font-weight: 500; line-height: 1.4; color: var(--body); }
 .jobSteps li::marker { color: var(--brass); font-weight: 600; }
 .job { border-color: color-mix(in srgb, var(--brass) 55%, var(--line)); background: linear-gradient(180deg, var(--brass-soft), transparent 55%), var(--surface); }
 .result { background: linear-gradient(180deg, var(--aqua-soft), transparent 70%), var(--surface); }
 
 .stack { display: flex; flex-direction: column; gap: 3px; margin-top: 0.55rem; }
-.stack span { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.22rem 0.5rem; border-radius: 3px; background: var(--surface-2); font-size: 0.76rem; color: var(--body); }
+.stack span { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.22rem 0.5rem; border-radius: 3px; background: var(--surface-2); font-size: 0.76rem; font-weight: 500; color: var(--body); }
 .stack b { font-weight: 600; color: var(--ink); }
-.stack em { font-style: normal; color: var(--muted); font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.72rem; }
+.stack em { font-style: normal; color: var(--muted); font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.72rem; font-weight: 500; }
 .stack .accent em { color: var(--primary); font-weight: 600; }
 
 .outcomes { display: flex; flex-direction: column; gap: 3px; margin-top: 0.55rem; }
-.outcomes span { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--body); }
+.outcomes span { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 500; color: var(--body); }
 .outcomes span::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--aqua); }
 .outcomes span[data-ok="false"]::before { background: var(--brass); }
 
@@ -95,7 +95,7 @@ figcaption.caption b { font-style: normal; font-weight: 700; color: var(--news-i
 }
 .dg[data-variant="print"] :global(.node):hover { box-shadow: 3px 3px 0 color-mix(in srgb, var(--news-rule) 30%, transparent); border-color: var(--news-rule); }
 .dg[data-variant="print"] :global(.node) strong { color: var(--news-ink); font-size: 0.95rem; }
-.dg[data-variant="print"] :global(.node) > span { color: var(--news-muted); font-size: 0.86rem; }
+.dg[data-variant="print"] :global(.node) > span { color: var(--news-muted); font-size: 0.86rem; font-weight: 500; }
 .dg[data-variant="print"] .job,
 .dg[data-variant="print"] .result { background: var(--paper-2); }
 .dg[data-variant="print"] .stack span { background: var(--paper-2); color: var(--news-ink); border-radius: 0; }

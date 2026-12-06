@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { LogLine } from "@/types/content";
 import { pipeline } from "@/content/pipeline";
+import { meshOffset, meshPhase } from "@/lib/gear";
+import { Gear } from "./Gear";
 import { Icon } from "./Icon";
 import s from "./PipelineDemo.module.css";
 
@@ -17,12 +19,15 @@ const AFTER = 420;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const sha = () => Math.random().toString(16).slice(2, 9);
 
-/** Tick marks every 15° on the dial bezel, longer on the quarters. */
-const TICKS = Array.from({ length: 24 }, (_, i) => {
-  const a = (i / 24) * Math.PI * 2;
-  const r1 = i % 6 === 0 ? 26 : 28;
+/** Each stage is a drive gear with a pinion meshed at its upper right, over the pipe to the next stage. */
+const THETA = 60;
+const PIN = meshOffset(THETA);
+const GEARING = { "--phase": meshPhase(THETA) } as CSSProperties;
+/** Ticks on the pressure gauge, every 30° across the top half. */
+const GAUGE_TICKS = Array.from({ length: 7 }, (_, i) => {
+  const a = Math.PI + (i / 6) * Math.PI;
   const r = (v: number) => +v.toFixed(2);
-  return { x1: r(r1 * Math.cos(a)), y1: r(r1 * Math.sin(a)), x2: r(30 * Math.cos(a)), y2: r(30 * Math.sin(a)) };
+  return { x1: r(22 * Math.cos(a)), y1: r(22 * Math.sin(a)), x2: r(26 * Math.cos(a)), y2: r(26 * Math.sin(a)) };
 });
 
 export function PipelineDemo() {
@@ -64,6 +69,8 @@ export function PipelineDemo() {
   };
 
   const label = run === "running" ? "Running" : run === "passed" ? "Run again" : "Run pipeline";
+  const done = states.filter((v) => v === "passed").length;
+  const pressure = (done + (states.includes("running") ? 0.5 : 0)) / stages.length;
 
   return (
     <div className={s.console} role="region" aria-labelledby="console-h">
@@ -72,10 +79,23 @@ export function PipelineDemo() {
           <h2 id="console-h" className={s.title}>{pipeline.title}</h2>
           <p className={s.sub}>{pipeline.intro}</p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={start} disabled={run === "running"}>
-          {run === "running" ? <span className={s.spin} aria-hidden="true" /> : <Icon name={run === "passed" ? "refresh" : "play"} size={16} />}
-          {label}
-        </button>
+        <div className={s.controls}>
+          {/* Pressure gauge: the needle climbs as stages pass */}
+          <div className={s.pressure} data-run={run} aria-hidden="true">
+            <svg viewBox="-30 -30 60 34" focusable="false">
+              <path d="M-26 0 A26 26 0 0 1 26 0" className={s.track} />
+              <path d="M-26 0 A26 26 0 0 1 26 0" className={s.level} pathLength={100} style={{ strokeDashoffset: 100 - pressure * 100 }} />
+              {GAUGE_TICKS.map((tk, k) => <line key={k} {...tk} className={s.gtick} />)}
+              <line x1="0" y1="0" x2="0" y2="-21" className={s.needle} style={{ transform: `rotate(${-90 + pressure * 180}deg)` }} />
+              <circle r="3" className={s.pivot} />
+            </svg>
+            <span className={s.reading}>{done}/{stages.length}</span>
+          </div>
+          <button type="button" className="btn btn-primary" onClick={start} disabled={run === "running"}>
+            {run === "running" ? <span className={s.spin} aria-hidden="true" /> : <Icon name={run === "passed" ? "refresh" : "play"} size={16} />}
+            {label}
+          </button>
+        </div>
       </div>
 
       <ol className={s.flow} data-run={run}>
@@ -91,11 +111,13 @@ export function PipelineDemo() {
               aria-describedby={`tip-${i}`}
             >
               <span className={s.gauge}>
-                <svg className={s.dial} viewBox="-32 -32 64 64" aria-hidden="true" focusable="false">
-                  <circle r="30" className={s.bezel} />
-                  {TICKS.map((t, k) => <line key={k} {...t} className={s.tick} />)}
-                  <circle r="24" className={s.face} />
-                  <circle r="24" className={s.arc} pathLength={100} transform="rotate(-90)" />
+                <svg className={s.gears} viewBox="-34 -34 68 68" aria-hidden="true" focusable="false">
+                  <g transform="scale(1.6)">
+                    <g transform={`translate(${PIN.x} ${PIN.y})`} style={GEARING} className={s.pinWrap}>
+                      <Gear kind="pinion" className={s.pinion} />
+                    </g>
+                    <Gear kind="drive" className={s.drive} face />
+                  </g>
                 </svg>
                 <span className={s.icon}><Icon name={st.icon} size={20} /></span>
               </span>

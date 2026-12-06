@@ -27,45 +27,80 @@
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Stages are hairline dials */
-.flow { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+/* Stages are clockwork: a drive gear with a pinion, joined to the next stage by a double-walled brass pipe */
+.flow { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; padding-top: 1.2rem; }
 .step {
   position: relative; display: grid; justify-items: center; gap: 0.25rem; text-align: center;
   padding: 0.25rem 0.25rem 0.5rem; border-radius: 6px; outline-offset: 2px; cursor: default;
 }
-.gauge { position: relative; z-index: 1; display: grid; place-items: center; width: 64px; height: 64px; }
-.dial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.bezel { fill: var(--surface); stroke: var(--hairline-gold); stroke-width: 1; }
-.tick { stroke: var(--ink); stroke-width: 1; opacity: 0.35; }
-.face { fill: none; stroke: var(--line); stroke-width: 1; }
-.arc {
-  fill: none; stroke: var(--stream); stroke-width: 2; stroke-linecap: round;
-  stroke-dasharray: 100; stroke-dashoffset: 100;
+.gauge {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 68px; height: 68px;
+  color: var(--brass); --gear-fill: var(--surface); --gear-face: var(--surface);
+  transition: color 0.4s;
 }
-.step[data-state="running"] .arc { stroke-dashoffset: 0; transition: stroke-dashoffset var(--dur) linear; filter: drop-shadow(0 0 3px var(--stream)); }
-.step[data-state="passed"] .arc { stroke-dashoffset: 0; }
-.step[data-state="passed"] .bezel { fill: color-mix(in srgb, var(--stream) 12%, var(--surface)); stroke: var(--stream); }
+.gears { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.drive,
+.pinion { transform-box: fill-box; transform-origin: center; }
+.pinion { transform: rotate(calc(var(--phase, 0) * 1deg)); }
+.step[data-state="running"] .gauge { color: var(--energy); filter: drop-shadow(0 0 5px var(--energy-glow)); }
+.step[data-state="passed"] .gauge { --gear-face: color-mix(in srgb, var(--energy) 16%, var(--surface)); }
+/* Gears turn while their stage runs and hold their angle once it passes */
+@media (prefers-reduced-motion: no-preference) {
+  .step:is([data-state="running"], [data-state="passed"]) .drive { animation: gear-cw 3s linear infinite; }
+  .step:is([data-state="running"], [data-state="passed"]) .pinion { animation: gear-pinion 2s linear infinite; }
+  .step[data-state="passed"] :is(.drive, .pinion) { animation-play-state: paused; }
+}
+@keyframes gear-cw { to { transform: rotate(360deg); } }
+@keyframes gear-pinion {
+  from { transform: rotate(calc(var(--phase, 0) * 1deg)); }
+  to { transform: rotate(calc(var(--phase, 0) * 1deg - 360deg)); }
+}
 
 .icon { position: relative; display: grid; place-items: center; color: var(--muted); transition: color 0.3s; }
 .step[data-state="running"] .icon,
 .step[data-state="passed"] .icon { color: var(--ink); }
 
 .name { margin-top: 0.35rem; font-weight: 600; font-size: 0.92rem; color: var(--ink); line-height: 1.25; letter-spacing: -0.01em; }
-.tool { font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.74rem; color: var(--muted); }
+.tool { font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.76rem; font-weight: 500; color: var(--muted); }
 
-/* Glass conduit to the next dial; the stream fills it as each stage passes */
+/* Double-walled pipe to the next gear; energy flows through once the stage passes */
 .seg {
-  position: absolute; top: calc(0.25rem + 32px - 3px); left: calc(50% + 36px); width: calc(100% - 72px + 0.5rem); height: 6px;
-  border-block: 1px solid var(--hairline-gold); background: color-mix(in srgb, var(--stream) 8%, transparent);
+  position: absolute; top: calc(0.25rem + 34px - 5px); left: calc(50% + 34px); width: calc(100% - 68px + 0.5rem); height: 10px;
+  border-block: 1.5px solid var(--brass); background: color-mix(in srgb, var(--brass) 8%, transparent);
 }
-.seg i { position: absolute; inset: 0; overflow: hidden; }
+.seg::before,
+.seg::after { content: ""; position: absolute; top: -5px; bottom: -5px; width: 5px; border-inline: 1.5px solid var(--brass); }
+.seg::before { left: 2px; }
+.seg::after { right: 2px; }
+.seg i { position: absolute; inset: 2px 0; overflow: hidden; }
 .seg i::after {
   content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--stream) 45%, transparent), var(--stream));
-  box-shadow: 0 0 8px var(--stream);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 10px, var(--energy-hi) 10px 12px, transparent 12px 24px),
+    linear-gradient(90deg, color-mix(in srgb, var(--energy) 40%, transparent), var(--energy));
+  box-shadow: 0 0 8px var(--energy-glow);
   transition: width 0.45s ease-out;
 }
 .step[data-state="passed"] .seg i::after { width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .step[data-state="passed"] .seg i::after { animation: pipe-flow 1.2s linear infinite; }
+}
+@keyframes pipe-flow { to { background-position: 24px 0, 0 0; } }
+@keyframes pipe-flow-down { to { background-position: 0 24px, 0 0; } }
+
+/* Controls: pressure gauge beside the run button */
+.controls { display: flex; align-items: center; gap: 1rem; }
+.pressure { display: grid; justify-items: center; gap: 0.1rem; width: 64px; }
+.pressure svg { display: block; width: 64px; height: 36px; overflow: visible; }
+.track,
+.level { fill: none; stroke-width: 3; stroke-linecap: round; }
+.track { stroke: color-mix(in srgb, var(--brass) 30%, transparent); }
+.level { stroke: var(--energy); stroke-dasharray: 100; transition: stroke-dashoffset 0.6s ease-out; }
+.gtick { stroke: var(--brass); stroke-width: 1; }
+.needle { stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; transform-origin: 0 0; transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.pivot { fill: var(--brass); }
+.reading { font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.74rem; font-weight: 500; color: var(--muted); }
+.pressure[data-run="passed"] .reading { color: var(--ink); }
 
 .tip {
   position: absolute; bottom: calc(100% + 8px); left: 50%; z-index: 5; width: min(240px, 60vw);
@@ -86,11 +121,11 @@
 :global([data-theme="dark"]) .term { background: #070a1c; border-color: #262d5c; }
 .termBar {
   display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.85rem;
-  font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.76rem; color: #87a6ba;
+  font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.76rem; font-weight: 500; color: #87a6ba;
   border-bottom: 1px solid #16324a;
 }
 :global([data-theme="dark"]) .termBar { border-bottom-color: #1d2350; color: #8e95bf; }
-.file::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 0.55rem; transform: rotate(45deg); background: var(--stream); vertical-align: 1px; }
+.file::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 0.55rem; transform: rotate(45deg); background: var(--energy); vertical-align: 1px; }
 .termStatus { padding: 0.12rem 0.5rem; border-radius: 999px; background: #10283c; }
 .termStatus[data-state="running"] { color: #fde68a; background: #2f2817; }
 .termStatus[data-state="passed"] { color: #8be0c0; background: #0f3a2e; }
@@ -107,16 +142,27 @@
 .ok { color: #8be0c0; }
 
 @media (max-width: 720px) {
-  .flow { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 0; }
   .step {
-    grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto auto; justify-items: start;
+    grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: auto auto; justify-items: start;
     column-gap: 0.85rem; row-gap: 0; text-align: left; padding: 0 0 1.6rem;
   }
-  .gauge { grid-row: 1 / span 2; width: 52px; height: 52px; }
+  .gauge { grid-row: 1 / span 2; width: 56px; height: 56px; }
+  .pinWrap { display: none; }
   .name { margin-top: 0.35rem; align-self: end; }
   .tool { align-self: start; }
-  .seg { top: 54px; left: 23px; width: 6px; height: calc(100% - 56px); border-block: 0; border-inline: 1px solid var(--hairline-gold); }
-  .seg i::after { right: 0; width: auto; height: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--stream) 45%, transparent), var(--stream)); transition-property: height; }
-  .step[data-state="passed"] .seg i::after { width: auto; height: 100%; }
+  .seg { top: 58px; left: 23px; width: 10px; height: calc(100% - 60px); border-block: 0; border-inline: 1.5px solid var(--brass); }
+  .seg::before,
+  .seg::after { display: none; }
+  .seg i { inset: 0 2px; }
+  .seg i::after {
+    right: 0; width: auto; height: 0;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 10px, var(--energy-hi) 10px 12px, transparent 12px 24px),
+      linear-gradient(180deg, color-mix(in srgb, var(--energy) 40%, transparent), var(--energy));
+    transition-property: height;
+  }
+  .step[data-state="passed"] .seg i::after { width: auto; height: 100%; animation-name: pipe-flow-down; }
   .tip { display: none; }
+  .controls { width: 100%; justify-content: space-between; }
 }

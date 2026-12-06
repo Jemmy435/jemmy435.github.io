@@ -197,6 +197,20 @@ function Aura({ tone }: { tone: Tone }) {
   );
 }
 
+/** A crisp tilted orbital ring with a small moon, drawn in two halves around the planet. */
+function Ring({ tone, half }: { tone: Tone; half: "back" | "front" }) {
+  const outer = half === "back" ? "M-60 0 A60 15 0 0 1 60 0" : "M60 0 A60 15 0 0 1 -60 0";
+  const inner = half === "back" ? "M-54 0 A54 12.5 0 0 1 54 0" : "M54 0 A54 12.5 0 0 1 -54 0";
+  const [line, hair] = tone === "gold" ? ["#c8962e", "#fff3c4"] : ["#67e8f9", "#c4b5fd"];
+  return (
+    <g transform="rotate(-22)" fill="none" strokeLinecap="round" opacity={half === "back" ? 0.7 : 1}>
+      <path d={outer} stroke={line} strokeWidth="1.8" />
+      <path d={inner} stroke={hair} strokeWidth="0.9" strokeOpacity="0.85" />
+      {half === "front" && <circle cx="34.4" cy="12.3" r="2.6" fill={line} stroke={hair} strokeWidth="0.6" />}
+    </g>
+  );
+}
+
 function PneumaPlanet() {
   return (
     <svg viewBox={VIEW} className={LAYER} aria-hidden="true" focusable="false">
@@ -227,6 +241,7 @@ function PneumaPlanet() {
         </linearGradient>
         <clipPath id="pn-clip"><circle r="38" /></clipPath>
       </defs>
+      <Ring tone="gold" half="back" />
       <circle r="38" fill="url(#pn-body)" />
       {/* Cloud bands, tilted with the planet */}
       <g clipPath="url(#pn-clip)" fill="none" transform="rotate(-18)">
@@ -246,6 +261,7 @@ function PneumaPlanet() {
       />
       <ellipse cx="-13" cy="-16" rx="12" ry="7.5" fill="url(#pn-shine)" transform="rotate(-32 -13 -16)" />
       <circle r="37.5" fill="none" stroke="url(#pn-rim)" strokeWidth="1" />
+      <Ring tone="gold" half="front" />
     </svg>
   );
 }
@@ -275,6 +291,7 @@ function OusiaPlanet() {
         </radialGradient>
         <clipPath id="ou-clip"><circle r="38" /></clipPath>
       </defs>
+      <Ring tone="violet" half="back" />
       <circle r="38" fill="url(#ou-body)" />
       {/* Storm bands and a cyan current */}
       <g clipPath="url(#ou-clip)" fill="none" transform="rotate(18)">
@@ -301,6 +318,7 @@ function OusiaPlanet() {
       </g>
       <ellipse cx="-13" cy="-17" rx="12" ry="7" fill="url(#ou-shine)" transform="rotate(-32 -13 -17)" />
       <circle r="37.5" fill="none" stroke="#67e8f9" strokeOpacity="0.35" strokeWidth="0.8" />
+      <Ring tone="violet" half="front" />
     </svg>
   );
 }

@@ -25,7 +25,7 @@
 
 .skill {
   display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.65rem; border-radius: 999px;
-  font-size: 0.86rem; color: var(--body); background: var(--surface-2); border: 1px solid var(--line);
+  font-size: 0.86rem; font-weight: 500; color: var(--body); background: var(--surface-2); border: 1px solid var(--line);
 }
 .skill[hidden] { display: none; }
 .skill[data-level="learn"] { background: transparent; border-style: dashed; border-color: color-mix(in srgb, var(--brass) 55%, var(--line)); }
