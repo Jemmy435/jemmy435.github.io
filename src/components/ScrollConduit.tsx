@@ -12,9 +12,9 @@ const GEARING = { "--phase": meshPhase(THETA), "--ratio": RATIO } as CSSProperti
 
 /**
  * A brass conduit down the left margin of the page, from "How I ship" to the
- * contact section. Energy fills it as you read (gold by day, violet by night),
+ * contact section. Water fills it as you read (the same blue in both themes),
  * and at every section title a pair of gears turns with the scroll position and
- * pulses as the energy reaches it. Decorative and wide screens only.
+ * pulses as the water reaches it. Decorative and wide screens only.
  */
 export function ScrollConduit() {
   const root = useRef<HTMLDivElement>(null);

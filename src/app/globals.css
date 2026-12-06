@@ -106,6 +106,13 @@
   --news-bar-ink: #1d1f24;
 }
 
+/* Water in the pipes (pipeline demo, scroll conduit): the same blue in both themes */
+:root {
+  --water: #2f86e8;
+  --water-hi: #c2e2ff;
+  --water-glow: rgb(47 134 232 / 0.5);
+}
+
 /* =====================================================================
    Base: element defaults live in a layer so Tailwind utilities win over them
    ===================================================================== */

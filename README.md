@@ -69,30 +69,31 @@ src/
 
 ## Theme
 
-- **Ousia and Pneuma.** Ousia (night, `data-theme="dark"`) is the default; Pneuma (day, `data-theme="light"`) is a click away. A saved choice wins on the next visit. Page palettes are CSS variables at the top of `src/app/globals.css`; the hero's canvas and text colours are at the top of `src/components/Hero.module.css`, its orb colours in `HeroScene.module.css`. The hero switches over 800ms; the rest of the page fades over 600ms.
-- **Theme switches**: the pill at the right of the nav (crescent and "Ousia", or sun and "Pneuma"), and the pair of orbs in the hero.
-- **Hero** (`Hero.tsx`): the name and intro on the left, the Pneuma and Ousia vortices on the right.
-  - `ThemeOrbs.tsx` (vortex art in `Vortex.tsx`): Ousia is a violet vortex round a black core, Pneuma a champagne-gold vortex round a white star. The one for the theme that is on stands large in front (scale 1.25); the other recedes behind it as a small, faint, blurred echo (scale 0.65, 25% opacity, 6px blur). Switching swaps them over 800ms on `cubic-bezier(0.22, 1, 0.36, 1)`; both keep turning.
+- **Ousia and Pneuma.** Ousia (night, `data-theme="dark"`) is the default; Pneuma (day, `data-theme="light"`) is a click away. A saved choice wins on the next visit. Page palettes are CSS variables at the top of `src/app/globals.css`; the hero's canvas and text colours are at the top of `src/components/Hero.module.css`, its ambient orb colours in `HeroScene.module.css`, the amplifier's in `Vortex.tsx` and `Cradle.tsx`. The hero switches over 800ms (the amplifier's orb morphs over 750ms); the rest of the page fades over 600ms, or on the hero's pace during a switch.
+- **Theme switches**: the pill at the right of the nav (crescent and "Ousia", or sun and "Pneuma"), and the amplifier in the hero.
+- **Hero** (`Hero.tsx`): the name and intro on the left, the amplifier on the right, nudged toward the name.
+  - `Amplifier.tsx`: one energy orb (70% of the amplifier's width, about 280–330px on desktop) held in a cradle, and the whole thing is a theme switch (`role="switch"`; only its painted parts take the pointer). The orb (`Vortex.tsx`) is a sphere holding a four-armed vortex: a luminous champagne-gold spiral (`#F5D076` to `#FFF3C4`) round a cream-white core with a warm gold halo for Pneuma, a twilight-violet and periwinkle vortex (`#6D4AFF`) round a dark core with an indigo halo for Ousia. Both themes are drawn on the same arms, so switching morphs one orb over 750ms on `cubic-bezier(0.22, 1, 0.36, 1)`, with a quarter-turn flourish, a breath and a flare. The cradle (`Cradle.tsx`, an original minimal design) is a tall pearl spire with a glowing slit and a small gold sphere on top, two crescent arms in brushed champagne gold `#D8B878`, and a round pedestal with a pearl top and a slate band; it has a day and a night lighting that crossfade.
+  - The amplifier drifts as if suspended in calm water: one 8s ease-in-out loop (stops at 0/25/50/75/100%) that bobs ±8px, sways ±5px and tilts ±1.8°, each axis on its own rhythm (split across three wrappers so each turns only at its own stops). The shadow on the ground below widens and softens as it rises, and sways with it.
   - `HeroScene.tsx`: ambient light only, no lines or patterns. A clean canvas (pearl ivory `#F4F7FA` for Pneuma, midnight navy `#0D1126` for Ousia) under three oversized radial-gradient orbs blurred by 120px that drift and breathe on 14s loops: champagne gold `#F5E2B8` and sky cyan `#DCEAF8` by day; twilight violet `#2E1F5E`, sapphire indigo `#182B5C` and a breath of periwinkle `#8E9EFF` by night. A faint glow trails the pointer with some lag. Switching sends the two main orbs across to trade places with a soft swell while the palette crossfades (800ms). A dither layer keeps the dark gradients from banding.
   - Everything that moves runs on the compositor, the blur is drawn once rather than every frame, and the hero holds still while it is scrolled out of view.
 
 ### Commissioned artwork
 
-The ambient background and the vortices can be replaced by pictures, one per theme. Put the files in `public/art/` with these names and push (the build picks them up; a slot without a file keeps the drawn version):
+The ambient background and the amplifier's orb can be replaced by pictures, one per theme. Put the files in `public/art/` with these names and push (the build picks them up; a slot without a file keeps the drawn version):
 
 | File | What it replaces | Notes |
 | --- | --- | --- |
 | `backdrop-ousia` / `backdrop-pneuma` | The ambient orbs | 16:9 or wider, at least 2400px wide, nothing important near the edges. |
-| `vortex-ousia` / `vortex-pneuma` | The drawn vortices | Square, transparent, centred. They turn slowly, so keep them round. |
+| `vortex-ousia` / `vortex-pneuma` | The drawn orb in the amplifier | Square, transparent, centred, the orb filling the square. It turns slowly, so keep it round. |
 
 Any of `.avif`, `.webp`, `.png`, `.jpg` or `.svg` works. Transparent pictures need real transparency: a grey checkerboard painted into the picture will show. `backdrop.focus` in `src/content/art.ts` sets which part of a painting stays in view when the screen crops it (CSS `object-position`).
 
 - **Selected Work** (`WorkSection.tsx`): three hairline gears turning slowly behind the heading (`GearTrain.tsx`), cards with hairline borders and corner crosshairs, mono metrics that roll into place (`Odometer.tsx`), a hairline gauge (`Gauge.tsx`).
-- **Scroll conduit** (`ScrollConduit.tsx`, gear shapes in `src/lib/gear.ts`): a brass pipe down the left margin that fills with gold (Pneuma) or violet (Ousia) energy as you read. Each section title has a pair of meshed gears that turn with scroll, pulse when the energy arrives, then keep turning slowly. Wide screens only.
+- **Scroll conduit** (`ScrollConduit.tsx`, gear shapes in `src/lib/gear.ts`): a brass pipe down the left margin that fills with water as you read. Each section title has a pair of meshed gears that turn with scroll, pulse when the water arrives, then keep turning slowly. Wide screens only. The water here and in the pipeline demo's pipes is the same blue in both themes (`--water` in `globals.css`).
 - **Certifications** (`Certifications.tsx`, content in `src/content/certifications.ts`): two featured credentials as medals, the rest as lists, and an award.
 - **Newspaper tabs**: the security section prints as a broadsheet in `SecurityProgram.tsx`, with a day edition for Pneuma and a night edition for Ousia.
 - **Fonts** (all SIL Open Font License, bundled in `src/fonts`): Playfair Display for the name in the hero, Plus Jakarta Sans for headings and body, JetBrains Mono for metrics, tags and the deploy log, Libre Baskerville Bold for the newspaper headlines, UnifrakturMaguntia and Old Standard TT for the newspaper.
-- **Reduced motion** is respected everywhere: the ambient orbs and gears stand still, the vortices do not turn and swap with a crossfade instead of travelling, the pointer glow is off, and counters show their values. Theme colours still fade.
+- **Reduced motion** is respected everywhere: the ambient orbs and gears stand still, the amplifier does not drift and its orb does not turn (the theme change is a plain crossfade), the pointer glow is off, and counters show their values. Theme colours still fade.
 - **Credit**: the footer notes that the artwork and the Ousia/Pneuma motif are fan-made, inspired by Genshin Impact by HoYoverse (`fanNote` in `site.ts`).
 
 ## Styling

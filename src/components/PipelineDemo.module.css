@@ -63,7 +63,7 @@
 .name { margin-top: 0.35rem; font-weight: 600; font-size: 0.92rem; color: var(--ink); line-height: 1.25; letter-spacing: -0.01em; }
 .tool { font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.76rem; font-weight: 500; color: var(--muted); }
 
-/* Double-walled pipe to the next gear; energy flows through once the stage passes */
+/* Double-walled pipe to the next gear; water (always blue) flows through once the stage passes */
 .seg {
   position: absolute; top: calc(0.25rem + 34px - 5px); left: calc(50% + 34px); width: calc(100% - 68px + 0.5rem); height: 10px;
   border-block: 1.5px solid var(--brass); background: color-mix(in srgb, var(--brass) 8%, transparent);
@@ -76,9 +76,9 @@
 .seg i::after {
   content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0;
   background:
-    repeating-linear-gradient(90deg, transparent 0 10px, var(--energy-hi) 10px 12px, transparent 12px 24px),
-    linear-gradient(90deg, color-mix(in srgb, var(--energy) 40%, transparent), var(--energy));
-  box-shadow: 0 0 8px var(--energy-glow);
+    repeating-linear-gradient(90deg, transparent 0 10px, var(--water-hi) 10px 12px, transparent 12px 24px),
+    linear-gradient(90deg, color-mix(in srgb, var(--water) 40%, transparent), var(--water));
+  box-shadow: 0 0 8px var(--water-glow);
   transition: width 0.45s ease-out;
 }
 .step[data-state="passed"] .seg i::after { width: 100%; }
@@ -95,7 +95,7 @@
 .track,
 .level { fill: none; stroke-width: 3; stroke-linecap: round; }
 .track { stroke: color-mix(in srgb, var(--brass) 30%, transparent); }
-.level { stroke: var(--energy); stroke-dasharray: 100; transition: stroke-dashoffset 0.6s ease-out; }
+.level { stroke: var(--water); stroke-dasharray: 100; transition: stroke-dashoffset 0.6s ease-out; }
 .gtick { stroke: var(--brass); stroke-width: 1; }
 .needle { stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; transform-origin: 0 0; transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .pivot { fill: var(--brass); }
@@ -158,8 +158,8 @@
   .seg i::after {
     right: 0; width: auto; height: 0;
     background:
-      repeating-linear-gradient(180deg, transparent 0 10px, var(--energy-hi) 10px 12px, transparent 12px 24px),
-      linear-gradient(180deg, color-mix(in srgb, var(--energy) 40%, transparent), var(--energy));
+      repeating-linear-gradient(180deg, transparent 0 10px, var(--water-hi) 10px 12px, transparent 12px 24px),
+      linear-gradient(180deg, color-mix(in srgb, var(--water) 40%, transparent), var(--water));
     transition-property: height;
   }
   .step[data-state="passed"] .seg i::after { width: auto; height: 100%; animation-name: pipe-flow-down; }
