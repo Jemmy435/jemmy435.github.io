@@ -69,21 +69,21 @@ src/
 
 ## Theme
 
-- **Ousia and Pneuma.** Ousia (night, `data-theme="dark"`) is the default; Pneuma (day, `data-theme="light"`) is a click away. A saved choice wins on the next visit. Page palettes are CSS variables at the top of `src/app/globals.css`; the hero's own palette (sky, wisps, cloud sea, motes, text) is at the top of `src/components/Hero.module.css`. Every colour fades over 600ms when the theme flips.
+- **Ousia and Pneuma.** Ousia (night, `data-theme="dark"`) is the default; Pneuma (day, `data-theme="light"`) is a click away. A saved choice wins on the next visit. Page palettes are CSS variables at the top of `src/app/globals.css`; the hero's canvas and text colours are at the top of `src/components/Hero.module.css`, its orb colours in `HeroScene.module.css`. The hero switches over 800ms; the rest of the page fades over 600ms.
 - **Theme switches**: the pill at the right of the nav (crescent and "Ousia", or sun and "Pneuma"), and the pair of orbs in the hero.
-- **Hero** (`Hero.tsx`): the name and intro on the left, the Ousia and Pneuma orbs on the right.
-  - `ThemeOrbs.tsx` (vortex art in `Vortex.tsx`): the two orbs set like a "69". Ousia is a violet vortex round a black core, Pneuma a champagne-gold vortex round a white star. Each trails a tail round the other. The orb for the current theme leads, high on the right; switching turns the pair half a turn so they trade places, and the figure looks the same either way up.
-  - `HeroScene.tsx` (geometry in `src/lib/sky.ts`): a simple sky for each theme. Ousia: midnight navy, a still star field with a few stars and sparkles that twinkle, faint violet nebula. Pneuma: a clear blue sky warming to gold low on the left, soft white wisps. Both: a sea of soft cloud along the bottom and motes of light drifting up.
-  - Everything that moves runs on the compositor (transforms and opacity of small elements), and the hero holds still while it is scrolled out of view.
+- **Hero** (`Hero.tsx`): the name and intro on the left, the Pneuma and Ousia vortices on the right.
+  - `ThemeOrbs.tsx` (vortex art in `Vortex.tsx`): Ousia is a violet vortex round a black core, Pneuma a champagne-gold vortex round a white star. The one for the theme that is on stands large in front (scale 1.25); the other recedes behind it as a small, faint, blurred echo (scale 0.65, 25% opacity, 6px blur). Switching swaps them over 800ms on `cubic-bezier(0.22, 1, 0.36, 1)`; both keep turning.
+  - `HeroScene.tsx`: ambient light only, no lines or patterns. A clean canvas (pearl ivory `#F4F7FA` for Pneuma, midnight navy `#0D1126` for Ousia) under three oversized radial-gradient orbs blurred by 120px that drift and breathe on 14s loops: champagne gold `#F5E2B8` and sky cyan `#DCEAF8` by day; twilight violet `#2E1F5E`, sapphire indigo `#182B5C` and a breath of periwinkle `#8E9EFF` by night. A faint glow trails the pointer with some lag. Switching sends the two main orbs across to trade places with a soft swell while the palette crossfades (800ms). A dither layer keeps the dark gradients from banding.
+  - Everything that moves runs on the compositor, the blur is drawn once rather than every frame, and the hero holds still while it is scrolled out of view.
 
 ### Commissioned artwork
 
-The drawn sky and orbs can be replaced by pictures, one per theme. Put the files in `public/art/` with these names and push (the build picks them up; a slot without a file keeps the drawn version):
+The ambient background and the vortices can be replaced by pictures, one per theme. Put the files in `public/art/` with these names and push (the build picks them up; a slot without a file keeps the drawn version):
 
 | File | What it replaces | Notes |
 | --- | --- | --- |
-| `backdrop-ousia` / `backdrop-pneuma` | The drawn sky | 16:9 or wider, at least 2400px wide, nothing important near the edges. |
-| `vortex-ousia` / `vortex-pneuma` | The drawn orbs | Square, transparent, centred. They turn slowly, so keep them round. |
+| `backdrop-ousia` / `backdrop-pneuma` | The ambient orbs | 16:9 or wider, at least 2400px wide, nothing important near the edges. |
+| `vortex-ousia` / `vortex-pneuma` | The drawn vortices | Square, transparent, centred. They turn slowly, so keep them round. |
 
 Any of `.avif`, `.webp`, `.png`, `.jpg` or `.svg` works. Transparent pictures need real transparency: a grey checkerboard painted into the picture will show. `backdrop.focus` in `src/content/art.ts` sets which part of a painting stays in view when the screen crops it (CSS `object-position`).
 
@@ -92,7 +92,7 @@ Any of `.avif`, `.webp`, `.png`, `.jpg` or `.svg` works. Transparent pictures ne
 - **Certifications** (`Certifications.tsx`, content in `src/content/certifications.ts`): two featured credentials as medals, the rest as lists, and an award.
 - **Newspaper tabs**: the security section prints as a broadsheet in `SecurityProgram.tsx`, with a day edition for Pneuma and a night edition for Ousia.
 - **Fonts** (all SIL Open Font License, bundled in `src/fonts`): Playfair Display for the name in the hero, Plus Jakarta Sans for headings and body, JetBrains Mono for metrics, tags and the deploy log, Libre Baskerville Bold for the newspaper headlines, UnifrakturMaguntia and Old Standard TT for the newspaper.
-- **Reduced motion** is respected everywhere: the sky and gears stand still, the orbs do not turn and swap places without turning, no motes rise, and counters show their values. Theme colours still fade.
+- **Reduced motion** is respected everywhere: the ambient orbs and gears stand still, the vortices do not turn and swap with a crossfade instead of travelling, the pointer glow is off, and counters show their values. Theme colours still fade.
 - **Credit**: the footer notes that the artwork and the Ousia/Pneuma motif are fan-made, inspired by Genshin Impact by HoYoverse (`fanNote` in `site.ts`).
 
 ## Styling

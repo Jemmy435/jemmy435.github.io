@@ -1,71 +1,70 @@
-/* The sky behind the hero. Colours are theme variables set on the hero
-   (see Hero.module.css): Ousia by night is the default, Pneuma by day. */
+/* The hero's ambient light. The canvas colour is on the hero itself (Hero.module.css);
+   --ease is the switch curve, set there too. Ousia is the default, Pneuma applies under
+   [data-theme="light"].
+
+   Three orbs, each a radial gradient blurred by 120px (blur-[120px] in the markup, on the still
+   gradient layers so the blur is drawn once; the drift and the swap move the blurred result):
+   one  the leading aura: twilight violet (Ousia) behind the vortices / sky cyan (Pneuma) low on the left
+   two  its counterpart: sapphire indigo (Ousia) low on the left / champagne gold (Pneuma) behind the vortices
+   three a faint highlight: periwinkle (Ousia) / sky cyan (Pneuma), high on the left
+   Switching sends one and two across to trade places with a soft pulse while the colours crossfade. */
 
 .scene { position: absolute; inset: 0; z-index: -3; pointer-events: none; }
+.aura { position: absolute; inset: 0; }
 
-/* Everything painted fades with the theme */
-.paint :is(path, circle) { transition: fill 0.6s ease, stroke 0.6s ease, opacity 0.6s ease; }
-.paint stop { transition: stop-color 0.6s ease; }
-
-/* Broad light in the sky: a warm glow low on the left by day, a violet haze high in the middle by night */
-.light { position: absolute; inset: 0; }
-.light::before,
-.light::after { content: ""; position: absolute; inset: 0; transition: opacity 0.6s ease; }
-.light::before { background: radial-gradient(60% 44% at 18% 82%, rgb(255 214 150 / 0.5) 0%, rgb(255 226 178 / 0.18) 45%, transparent 72%); opacity: 0; }
-.light::after { background: radial-gradient(48% 40% at 52% 8%, rgb(126 140 255 / 0.2) 0%, transparent 70%), radial-gradient(40% 36% at 12% 70%, rgb(124 72 220 / 0.14) 0%, transparent 70%); opacity: 1; }
-:global([data-theme="light"]) .light::before { opacity: 1; }
-:global([data-theme="light"]) .light::after { opacity: 0; }
-
-/* The star field is drawn once; twinkles and sparkles are separate small elements animated on the compositor */
-.stars {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  transform: translateX(calc(var(--px, 0) * -2px));
+.orb {
+  position: absolute; left: var(--x); top: var(--y);
+  width: var(--size); aspect-ratio: 1; translate: -50% -50%;
+  transition: left 800ms var(--ease), top 800ms var(--ease);
 }
-.starField { fill-opacity: var(--stars); transition: fill-opacity 0.6s ease; }
-.starField circle { fill: #ffffff; }
-.twinkles { position: absolute; inset: 0; opacity: var(--stars); transition: opacity 0.6s ease; }
-.twinkle {
-  position: absolute; width: calc(var(--u) * var(--s)); aspect-ratio: 1; border-radius: 50%;
-  background: #ffffff; box-shadow: 0 0 calc(var(--u) * 5) rgb(200 210 255 / 0.9);
+.drift { position: absolute; inset: 0; border-radius: 50%; }
+.pn,
+.ou {
+  position: absolute; inset: 0; border-radius: 50%;
+  transition: opacity 800ms var(--ease);
 }
-.sparkle { position: absolute; width: calc(var(--u) * var(--s)); height: auto; overflow: visible; translate: -50% -50%; }
-.sparkle path { fill: #ffffff; }
+.pn { background: radial-gradient(closest-side, var(--pn) 0%, var(--pn) 34%, transparent 100%); opacity: 0; }
+.ou { background: radial-gradient(closest-side, var(--ou) 0%, var(--ou) 34%, transparent 100%); opacity: var(--ou-o, 1); }
+:global([data-theme="light"]) .pn { opacity: var(--pn-o, 1); }
+:global([data-theme="light"]) .ou { opacity: 0; }
 
-/* Wisps: soft ellipses of cloud (day) or nebula (night), drifting on the compositor */
-.wisps { position: absolute; inset: 0; }
-.wisp {
-  position: absolute; width: calc(var(--u) * var(--w)); height: calc(var(--u) * var(--h));
-  translate: -50% -50%; rotate: var(--rot);
-  background: radial-gradient(closest-side, var(--wisp) 0%, color-mix(in srgb, var(--wisp) 45%, transparent) 55%, transparent 100%);
-  opacity: calc(var(--o) * var(--wisp-o));
-  transition: opacity 0.6s ease;
+/* Ousia: violet behind the vortices, sapphire low on the left, a breath of periwinkle up high */
+.one { --size: 66vmax; --x: 74%; --y: 32%; --ou: #2e1f5e; --pn: #dceaf8; }
+.two { --size: 60vmax; --x: 18%; --y: 82%; --ou: #182b5c; --pn: #f5e2b8; }
+.three { --size: 40vmax; --x: 38%; --y: 22%; --ou: #8e9eff; --ou-o: 0.13; --pn: #dceaf8; --pn-o: 0.75; }
+/* Pneuma: the two main orbs trade places, champagne gold coming round behind the vortices */
+:global([data-theme="light"]) .one { --x: 18%; --y: 82%; }
+:global([data-theme="light"]) .two { --x: 74%; --y: 32%; }
+:global([data-theme="light"]) .three { --x: 46%; --y: 18%; }
+
+/* A faint glow that trails the pointer (HeroScene sets --mx and --my) */
+.cursor {
+  position: absolute; left: 0; top: 0; width: 36vmax; aspect-ratio: 1;
+  translate: calc(var(--mx, 0px) - 50%) calc(var(--my, 0px) - 50%);
+  opacity: 0; transition: opacity 1.2s ease;
 }
+.cursor[data-on] { opacity: 1; }
+.cursor::before,
+.cursor::after { content: ""; position: absolute; inset: 0; border-radius: 50%; transition: opacity 800ms var(--ease); }
+.cursor::before { background: radial-gradient(closest-side, rgb(142 158 255 / 0.13) 0%, transparent 100%); }
+.cursor::after { background: radial-gradient(closest-side, rgb(245 226 184 / 0.5) 0%, transparent 100%); opacity: 0; }
+:global([data-theme="light"]) .cursor::before { opacity: 0; }
+:global([data-theme="light"]) .cursor::after { opacity: 1; }
 
-/* The cloud sea: two rows of soft puffs along the bottom, the front row fuller */
-.sea { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 260); }
-.row { position: absolute; inset: 0; }
-.puff {
-  position: absolute; bottom: calc(var(--u) * var(--h) * -0.42);
-  width: calc(var(--u) * var(--w)); height: calc(var(--u) * var(--h)); translate: -50% 0;
-  border-radius: 50%;
-}
-.back .puff { background: radial-gradient(closest-side, var(--sea-back) 0%, var(--sea-back) 52%, transparent 100%); bottom: calc(var(--u) * var(--h) * -0.22); }
-.front .puff { background: radial-gradient(closest-side, var(--sea-front) 0%, var(--sea-front) 58%, transparent 100%); }
-.puff { transition: background 0.6s ease; }
-
-/* Motes of light: gold by day, violet by night */
-.motes { position: absolute; inset: 0; }
-.mote {
-  position: absolute; width: calc(var(--u) * var(--s)); aspect-ratio: 1; border-radius: 50%;
-  background: var(--mote); box-shadow: 0 0 calc(var(--u) * 7) var(--mote-glow);
-  opacity: 0.45;
+/* Dither: a tile of pure black and pure white pixels at 1.2% alpha over everything. It breaks
+   the long, dark gradients' 8-bit steps (which would show as faint rings) without tinting the
+   canvas: on average it moves a colour by about one level. Drawn once, never repainted. */
+.grain {
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='discrete' tableValues='0 1'/%3E%3CfeFuncG type='discrete' tableValues='0 1'/%3E%3CfeFuncB type='discrete' tableValues='0 1'/%3E%3CfeFuncA type='linear' slope='0' intercept='0.012'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
 }
 
 /* ---------- Commissioned paintings ---------- */
 .paintings { position: absolute; inset: 0; }
 .painting {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  transition: opacity 0.6s ease;
+  transition: opacity 800ms var(--ease);
 }
 .forOusia { opacity: 1; }
 .forPneuma { opacity: 0; }
@@ -74,27 +73,32 @@
 
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .wisp { animation: drift var(--dur) ease-in-out infinite alternate; }
-  .back { animation: sea-back 70s ease-in-out infinite alternate; }
-  .front { animation: sea-front 52s ease-in-out infinite alternate; }
-  .mote { animation: float var(--dur) ease-in-out var(--delay) infinite; }
-  :global(html:not([data-theme="light"])) .twinkle { animation: twinkle var(--dur) ease-in-out var(--delay) infinite; }
-  :global(html:not([data-theme="light"])) .sparkle { animation: sparkle var(--dur) ease-in-out var(--delay) infinite; }
+  /* Drift and breathe: each orb on its own 14s path, out of step with the others */
+  .one .drift { animation: float-one 14s ease-in-out infinite; }
+  .two .drift { animation: float-two 14s ease-in-out -4.7s infinite; }
+  .three .drift { animation: float-three 14s ease-in-out -9.3s infinite; }
+  /* The switch: a soft swell as the orbs cross */
+  :global(html[data-switching]) .orb { animation: flare 800ms var(--ease); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mote { display: none; }
+  .orb { transition: none; }
 }
-@keyframes drift { to { transform: translateX(var(--drift)); } }
-@keyframes sea-back { to { transform: translateX(calc(var(--u) * 40)); } }
-@keyframes sea-front { to { transform: translateX(calc(var(--u) * -60)); } }
-@keyframes float {
-  0% { transform: translate(0, 0); opacity: 0; }
-  20% { opacity: 0.85; }
-  70% { opacity: 0.5; }
-  100% { transform: translate(calc(var(--u) * var(--dx)), calc(var(--u) * var(--dy))); opacity: 0; }
+@keyframes float-one {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(4%, -5%) scale(1.07); }
+  66% { transform: translate(-5%, 3%) scale(0.95); }
 }
-@keyframes twinkle { 50% { opacity: 0.2; transform: scale(0.6); } }
-@keyframes sparkle {
-  0%, 100% { transform: scale(0.4); opacity: 0.2; }
-  50% { transform: scale(1); opacity: 1; }
+@keyframes float-two {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-4%, 4%) scale(0.94); }
+  66% { transform: translate(5%, -3%) scale(1.06); }
+}
+@keyframes float-three {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(8%, 6%) scale(1.12); }
+}
+@keyframes flare {
+  0% { scale: 1; }
+  38% { scale: 1.22; }
+  100% { scale: 1; }
 }

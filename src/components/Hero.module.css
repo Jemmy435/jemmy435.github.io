@@ -1,32 +1,23 @@
-/* The hero, back to front: sky (this element), stars, clouds and the cloud bank
-   (HeroScene), a soft veil behind the text, then the text and the Ousia and Pneuma
-   orbs side by side.
-
-   --u is pixels per scene unit: the scene is 1600 units wide and spans the hero,
-   1100–2000px.
+/* The hero, back to front: the canvas (this element), the ambient orbs and the
+   pointer glow (HeroScene), then the text and the Pneuma and Ousia vortices.
 
    Ousia, the night theme, is the default; Pneuma, the day theme, applies under
-   [data-theme="light"]. Every colour fades over 600ms when the theme flips. */
+   [data-theme="light"]. Switching takes 800ms on --ease. */
 .hero {
-  --u: calc(clamp(1100px, 100cqw, 2000px) / 1600);
   /* Shorter screens get less air above the name */
   --pad: clamp(2rem, min(5.5vw, 7svh), 4.75rem);
 
   position: relative; isolation: isolate; overflow: hidden;
   container-type: inline-size;
   display: flex; flex-direction: column;
-  /* Runs up under the transparent nav so the sky is continuous */
+  /* Runs up under the transparent nav so the background is continuous */
   margin-top: -68px;
   min-height: clamp(720px, 100svh, 1000px);
   padding-top: calc(68px + var(--pad));
-  background: linear-gradient(180deg, #060d29 0%, #0a1736 30%, #12224d 60%, #1b2c5f 86%, #20306a 100%);
-  transition: --mote 0.6s ease, --mote-glow 0.6s ease;
-
-  /* ---------- Ousia: midnight navy, stars, violet nebula, an indigo cloud sea ---------- */
-  --stars: 0.9;
-  --wisp: #7563e0; --wisp-o: 0.26;
-  --sea-back: #1b2553; --sea-front: #222c61;
-  --mote: #b9a8ff; --mote-glow: #6a3bd8;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* The canvas: deep midnight navy for Ousia */
+  background-color: #0d1126;
+  transition: background-color 800ms var(--ease);
 
   /* Text and controls */
   --h-ink: #ffffff;
@@ -40,15 +31,11 @@
   --h-ghost: rgb(12 18 46 / 0.55);
   --h-ghost-line: rgb(255 255 255 / 0.2);
   --h-link: #c3cbf6;
-  --h-halo: rgb(6 13 41 / 0.85);
 }
 
-/* ---------- Pneuma: clear sky warming to gold, soft white cloud ---------- */
+/* ---------- Pneuma: warm pearl ivory ---------- */
 :global([data-theme="light"]) .hero {
-  --stars: 0;
-  --wisp: #ffffff; --wisp-o: 0.8;
-  --sea-back: #eaf3ff; --sea-front: #ffffff;
-  --mote: #ffe39a; --mote-glow: #ffc94a;
+  background-color: #f4f7fa;
 
   --h-ink: #0d1a36;
   --h-body: #213456;
@@ -61,41 +48,23 @@
   --h-ghost: rgb(255 255 255 / 0.62);
   --h-ghost-line: rgb(13 26 54 / 0.16);
   --h-link: #154a86;
-  --h-halo: rgb(240 248 255 / 0.9);
 }
 
 /* Scrolled out of view: every animation in the hero holds still (set by HeroScene) */
 .hero[data-idle] * { animation-play-state: paused !important; }
 
-/* Day sky, faded in over the night sky */
-.hero::before {
-  content: ""; position: absolute; inset: 0; z-index: -4; pointer-events: none;
-  background: linear-gradient(180deg, #4aa0ea 0%, #78bcf0 24%, #a8d5f6 48%, #d4ecfa 70%, #fbefd9 88%, #ffe3b3 100%);
-  opacity: 0; transition: opacity 0.6s ease;
-}
-:global([data-theme="light"]) .hero::before { opacity: 1; }
-/* Fade the cloud bank into the page */
+/* Fade into the page below */
 .hero::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; z-index: 0; pointer-events: none;
   background: linear-gradient(180deg, transparent, var(--bg));
 }
 
-/* A soft wash behind the text: navy by night, white by day */
-.veil { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
-.veil::before,
-.veil::after { content: ""; position: absolute; inset: 0; transition: opacity 0.6s ease; }
-.veil::before { background: radial-gradient(52% 50% at 26% 44%, rgb(6 13 41 / 0.5) 0%, rgb(6 13 41 / 0.22) 52%, transparent 78%); }
-.veil::after { background: radial-gradient(52% 50% at 26% 44%, rgb(240 248 255 / 0.6) 0%, rgb(240 248 255 / 0.26) 52%, transparent 78%); opacity: 0; }
-:global([data-theme="light"]) .veil::before { opacity: 0; }
-:global([data-theme="light"]) .veil::after { opacity: 1; }
-
-/* ---------- Text on the left, the orbs on the right ---------- */
+/* ---------- Text on the left, the vortices on the right ---------- */
 .inner {
   position: relative; z-index: 1; flex: 1;
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: center;
   gap: 2rem clamp(1.5rem, 4vw, 4rem);
-  /* Room for the cloud bank under the text */
-  padding-bottom: calc(var(--u) * 150);
+  padding-bottom: clamp(3rem, 9vh, 7rem);
 }
 .copy { padding-top: clamp(0rem, 1vw, 1rem); max-width: 40rem; }
 .orbit { display: grid; place-items: center; }
@@ -107,9 +76,9 @@
   font-size: 0.86rem; font-weight: 500; letter-spacing: 0.01em; line-height: 1.4;
   color: var(--h-body); background: var(--h-pill); border: 1px solid var(--h-pill-line);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  transition: color 0.6s ease, background-color 0.6s ease, border-color 0.6s ease;
+  transition: color 800ms var(--ease), background-color 800ms var(--ease), border-color 800ms var(--ease);
 }
-.where svg { color: var(--h-pin); transition: color 0.6s ease; }
+.where svg { color: var(--h-pin); transition: color 800ms var(--ease); }
 
 .name {
   margin-top: 0.9rem;
@@ -120,20 +89,20 @@
   letter-spacing: -0.012em;
   padding-bottom: 0.1em;
   color: var(--h-ink);
-  transition: color 0.6s ease;
+  transition: color 800ms var(--ease);
 }
 
 .lede {
   margin-top: 0.9rem; max-width: 34rem;
   font-size: clamp(1.04rem, 1.5vw, 1.18rem); line-height: 1.62; color: var(--h-body);
-  transition: color 0.6s ease;
+  transition: color 800ms var(--ease);
 }
-.lede strong { color: var(--h-ink); font-weight: 600; transition: color 0.6s ease; }
+.lede strong { color: var(--h-ink); font-weight: 600; transition: color 800ms var(--ease); }
 
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 0.85rem; margin-top: 1.9rem; }
 .primary,
 .ghost { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, transform 0.2s ease; }
-:global(html[data-switching]) :is(.primary, .ghost, .where, .textLinks a) { transition-duration: 0.6s; }
+:global(html[data-switching]) :is(.primary, .ghost, .where, .textLinks a) { transition-duration: 800ms; transition-timing-function: var(--ease); }
 .primary {
   background: var(--h-cta); color: var(--h-cta-ink);
   box-shadow: 0 10px 26px -12px var(--h-cta-glow), inset 0 1px 0 rgb(255 255 255 / 0.4);
@@ -146,14 +115,10 @@
 .ghost:hover { border-color: color-mix(in srgb, var(--h-ink) 45%, transparent); }
 .textLinks { display: inline-flex; gap: 1.1rem; margin-left: 0.35rem; }
 .textLinks a { color: var(--h-link); font-weight: 500; transition: color 0.2s ease; }
-.lede,
-.textLinks a { text-shadow: 0 0 16px var(--h-halo), 0 0 4px var(--h-halo); }
 
-/* One column: the text, then the orbs over the cloud bank */
+/* One column: the text, then the vortices */
 @media (max-width: 860px) {
-  .inner { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; padding-bottom: calc(var(--u) * 90); }
+  .inner { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; padding-bottom: 3rem; }
   .orbit { justify-items: end; }
   .orbs { width: clamp(220px, 62vw, 320px); margin-right: -0.5rem; }
-  .veil::before { background: radial-gradient(90% 46% at 40% 30%, rgb(6 13 41 / 0.5) 0%, rgb(6 13 41 / 0.22) 55%, transparent 85%); }
-  .veil::after { background: radial-gradient(90% 46% at 40% 30%, rgb(240 248 255 / 0.62) 0%, rgb(240 248 255 / 0.28) 55%, transparent 85%); }
 }

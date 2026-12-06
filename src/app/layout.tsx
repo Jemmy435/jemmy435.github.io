@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   openGraph: { title: site.title, description: site.description, type: "website" },
 };
 
-/* Browser chrome matches the top of the hero sky; setTheme updates it on a switch */
-export const viewport: Viewport = { themeColor: "#060d29" };
+/* Browser chrome matches the hero canvas; setTheme updates it on a switch */
+export const viewport: Viewport = { themeColor: "#0d1126" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

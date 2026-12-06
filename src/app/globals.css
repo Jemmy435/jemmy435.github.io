@@ -12,10 +12,6 @@
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-/* Hero motes: registered as colours so they fade between Ousia and Pneuma instead of snapping */
-@property --mote { syntax: "<color>"; inherits: true; initial-value: #b9a8ff; }
-@property --mote-glow { syntax: "<color>"; inherits: true; initial-value: #6a3bd8; }
-
 /* =====================================================================
    Theme tokens.
    Light is Pneuma (breath): pearl marble, hydro blue, brass and a gold glow.

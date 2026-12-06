@@ -23,8 +23,8 @@ export function useTheme(): Theme | null {
 
 let settle = 0;
 
-/** The top of each theme's hero sky, for the browser's toolbar colour on phones. */
-export const CHROME = { light: "#4aa0ea", dark: "#060d29" } as const;
+/** Each theme's hero canvas, for the browser's toolbar colour on phones. */
+export const CHROME = { light: "#f4f7fa", dark: "#0d1126" } as const;
 
 function syncChrome(t: Theme) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", CHROME[t]);
@@ -32,10 +32,11 @@ function syncChrome(t: Theme) {
 
 export function setTheme(next: Theme) {
   const html = document.documentElement;
-  // While this is set, buttons and links fade over the theme's 600ms instead of their quick hover timing
+  // While this is set, buttons and links fade at the switch's pace instead of their quick hover timing,
+  // and the hero's ambient orbs swell as they cross (800ms)
   html.dataset.switching = "";
   window.clearTimeout(settle);
-  settle = window.setTimeout(() => delete html.dataset.switching, 700);
+  settle = window.setTimeout(() => delete html.dataset.switching, 900);
   html.dataset.theme = next;
   syncChrome(next);
   try {

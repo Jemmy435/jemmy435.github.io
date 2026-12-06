@@ -1,7 +1,10 @@
-/* The Ousia and Pneuma pair. Ousia leads by default (high on the right); in Pneuma
-   the pair turns 180° so Pneuma leads. The trailing orb is smaller and a little muted. */
+/* The Pneuma and Ousia vortices. The active one is large and in front; the other is
+   a small, faint, blurred echo behind it, up and to the right. Ousia is active by
+   default; Pneuma under [data-theme="light"]. Scale, place, opacity and blur all
+   move together over 800ms, and both vortices keep turning. */
 
 .pair {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative; display: block; width: 100%; aspect-ratio: 1;
   margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
   isolation: isolate;
@@ -9,47 +12,24 @@
 }
 .pair:focus-visible { outline: 2px solid var(--aqua); outline-offset: 4px; }
 
-/* The leading orb's light, spread behind the pair (both layers sit under the orbs): violet for Ousia, gold for Pneuma */
-.pair::before,
-.pair::after {
-  content: ""; position: absolute; inset: -40%; z-index: -1; pointer-events: none;
-  transition: opacity 1.1s ease;
-}
-.pair::before { background: radial-gradient(closest-side, rgb(124 92 255 / 0.4) 0%, rgb(76 52 190 / 0.16) 45%, transparent 100%); }
-.pair::after { background: radial-gradient(closest-side, rgb(255 238 186 / 0.62) 0%, rgb(255 216 140 / 0.2) 45%, transparent 100%); opacity: 0; }
-:global([data-theme="light"]) .pair::before { opacity: 0; }
-:global([data-theme="light"]) .pair::after { opacity: 1; }
-
-.turn {
-  position: absolute; inset: 0; display: block;
-  transition: rotate 1.1s cubic-bezier(0.65, 0, 0.35, 1);
-}
-:global([data-theme="light"]) .turn { rotate: 180deg; }
-
-.tails { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.tail { transition: opacity 1.1s ease; }
-.tailPneuma { opacity: 0.8; }
-:global([data-theme="light"]) .tailOusia { opacity: 0.8; }
-:global([data-theme="light"]) .tailPneuma { opacity: 1; }
-.spark { position: absolute; height: auto; overflow: visible; translate: -50% -50%; }
-.sparkOusia path { fill: #e9e4ff; }
-.sparkPneuma path { fill: #fffbe8; }
-
 .orb {
-  position: absolute; width: 40%; aspect-ratio: 1; translate: -50% -50%;
-  transition: scale 1.1s cubic-bezier(0.65, 0, 0.35, 1), opacity 1.1s ease, filter 1.1s ease;
+  position: absolute; width: 44%; aspect-ratio: 1; translate: -50% -50%;
+  transition: left 800ms var(--ease), top 800ms var(--ease), scale 800ms var(--ease), opacity 800ms var(--ease), filter 800ms var(--ease);
 }
-.ousia { left: 67%; top: 33%; }
-.pneuma { left: 33%; top: 67%; }
-/* The trailing orb */
+/* In front */
+.ousia,
+:global([data-theme="light"]) .pneuma { left: 48%; top: 54%; scale: 1.25; opacity: 1; filter: blur(0px); z-index: 2; }
+/* The echo behind */
 .pneuma,
-:global([data-theme="light"]) .ousia { scale: 0.74; filter: saturate(0.82); }
-:global([data-theme="light"]) .pneuma { scale: 1; opacity: 1; filter: none; }
+:global([data-theme="light"]) .ousia { left: 78%; top: 22%; scale: 0.65; opacity: 0.25; filter: blur(6px); z-index: 1; }
+/* Hovering brings the echo up a little */
+:global(html:not([data-theme="light"])) .pair:hover .pneuma,
+:global([data-theme="light"]) .pair:hover .ousia { opacity: 0.4; }
 
-/* Soft light behind each orb */
+/* Soft light round each vortex */
 .halo { position: absolute; inset: -16%; border-radius: 50%; }
-.ousia .halo { background: radial-gradient(circle, rgb(124 58 237 / 0.52) 0%, rgb(67 56 202 / 0.22) 42%, transparent 68%); }
-.pneuma .halo { background: radial-gradient(circle, rgb(255 251 232 / 0.95) 0%, rgb(255 231 163 / 0.5) 34%, transparent 66%); }
+.ousia .halo { background: radial-gradient(closest-side, rgb(124 58 237 / 0.5) 0%, rgb(67 56 202 / 0.2) 50%, transparent 100%); }
+.pneuma .halo { background: radial-gradient(closest-side, rgb(255 251 232 / 0.95) 0%, rgb(255 231 163 / 0.45) 45%, transparent 100%); }
 
 /* Vortex art (Vortex.tsx) */
 .vxArt { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -60,15 +40,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .vxSpinOusia { animation: spin 48s linear infinite reverse; }
   .vxSpinPneuma { animation: spin 38s linear infinite; }
-  .spark { animation: twinkle 3.2s ease-in-out var(--d) infinite; }
 }
-/* Reduced motion: the pair swaps places without turning */
+/* Reduced motion: the two trade places with a crossfade, without travelling */
 @media (prefers-reduced-motion: reduce) {
-  .turn,
-  .orb { transition: opacity 0.6s ease; }
+  .orb { transition: opacity 0.4s ease, filter 0.4s ease; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes twinkle {
-  0%, 100% { transform: scale(0.4); opacity: 0.25; }
-  50% { transform: scale(1); opacity: 1; }
-}

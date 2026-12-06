@@ -8,8 +8,8 @@ import { T } from "./Text";
 import s from "./Hero.module.css";
 
 /**
- * The hero: the name and intro on the left, the Ousia and Pneuma orbs on the
- * right (they switch the theme), the night or day sky behind. Server component:
+ * The hero: the name and intro on the left, the Pneuma and Ousia vortices on
+ * the right (they switch the theme), ambient light behind. Server component:
  * it looks for optional artwork in public/art/ at build time (src/content/art.ts).
  */
 export function Hero() {
@@ -17,7 +17,6 @@ export function Hero() {
   return (
     <section id="hero" className={s.hero} aria-labelledby="name-h">
       <HeroScene art={art.backdrop} />
-      <div className={s.veil} aria-hidden="true" />
       <div className={`wrap ${s.inner}`}>
         <div className={s.copy}>
           <p className={s.where}>
