@@ -1,0 +1,102 @@
+/* The hero is one scene: sky, mountains, the lake city along the bottom, the orbs above it.
+   --u is pixels per scene unit: the scene is 1600 units wide and spans the hero, 1100–2000px. */
+.hero {
+  --u: calc(clamp(1100px, 100cqw, 2000px) / 1600);
+  --pad: clamp(2.5rem, 6vw, 5rem);
+  --gutter: clamp(1.1rem, 4vw, 2.5rem);
+  --lake: calc(var(--u) * 264);
+  /* As large as fits between the top padding and the far shore */
+  --orb: clamp(220px, min(31vw, calc(clamp(640px, 100svh - 68px, 1000px) - var(--pad) - var(--lake) - 16px)), 440px);
+  position: relative; isolation: isolate; overflow: hidden;
+  container-type: inline-size;
+  display: flex; flex-direction: column;
+  /* Runs up under the translucent nav so the sky is continuous */
+  margin-top: -68px;
+  min-height: clamp(708px, 100svh, 1068px);
+  padding-top: calc(68px + var(--pad));
+  background: linear-gradient(180deg, #b2cfe8 0%, #cde0ee 38%, #e6eef1 66%, #f1eee6 100%);
+}
+/* Night sky, faded in over the day sky */
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -3; pointer-events: none;
+  background: linear-gradient(180deg, #050920 0%, #0c1036 40%, #1a1850 68%, #2a2262 100%);
+  opacity: 0; transition: opacity 0.9s ease;
+}
+:global([data-theme="dark"]) .hero::before { opacity: 1; }
+/* Fade the promenade into the page */
+.hero::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28px; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--bg));
+}
+
+.inner {
+  position: relative; z-index: 1; flex: 1;
+  display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 1rem clamp(1.5rem, 4vw, 4rem);
+}
+.copy { align-self: start; padding-top: clamp(0rem, 2.5vw, 2.25rem); }
+
+/* The orbs get their own column, above the far shore */
+.orbit {
+  position: relative; align-self: stretch;
+  display: grid; place-items: center;
+  padding-bottom: var(--lake);
+}
+
+/* The leading orb's light on the lake, a path of glints under it */
+.reflection {
+  position: absolute; left: calc(50% - 0.21 * var(--orb)); bottom: calc(var(--u) * 90);
+  translate: -50% 0;
+  width: calc(var(--orb) * 0.5); height: calc(var(--u) * 142);
+  background: repeating-linear-gradient(180deg, var(--reflect) 0 1.5px, transparent 1.5px 6px);
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 50%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 16%, #000 50%, transparent);
+  opacity: 0.6; pointer-events: none;
+  --reflect: #fff1bf;
+  transition: opacity 0.6s;
+}
+:global([data-theme="dark"]) .reflection { --reflect: #b4a8ff; }
+@media (prefers-reduced-motion: no-preference) {
+  .reflection { animation: ripple 7s ease-in-out infinite; }
+}
+@keyframes ripple {
+  50% { scale: 0.84 1; opacity: 0.38; }
+}
+
+.where {
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.75rem 0.3rem 0.6rem;
+  border-radius: 999px; font-size: 0.88rem; color: var(--body);
+  background: var(--glass); border: 1px solid var(--line);
+}
+.where svg { color: var(--aqua); }
+
+.name {
+  margin-top: 1rem;
+  font-size: clamp(3.4rem, 10vw, 8.5rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  padding-bottom: 0.08em;
+}
+
+.lede {
+  margin-top: 1.2rem; max-width: 36rem; font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.6; color: var(--body);
+}
+.lede strong { color: var(--ink); font-weight: 600; }
+
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 0.85rem; margin-top: 1.8rem; }
+/* On short screens the buttons sit over the lake: give them a backing and the words a halo */
+.cta :global(.btn-ghost) { background: var(--glass); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.textLinks { display: inline-flex; gap: 1.1rem; margin-left: 0.4rem; }
+.textLinks a { font-weight: 500; }
+.lede,
+.textLinks a {
+  text-shadow: 0 0 14px color-mix(in srgb, var(--bg) 85%, transparent), 0 0 3px color-mix(in srgb, var(--bg) 70%, transparent);
+}
+
+@media (max-width: 860px) {
+  .inner { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  /* Orbs at the right, high enough to clear the palace below */
+  .orbit { justify-items: end; padding-top: 1.5rem; padding-bottom: calc(var(--u) * 380); }
+  .reflection { left: calc(100% - 0.71 * var(--orb)); }
+}

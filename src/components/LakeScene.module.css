@@ -1,0 +1,343 @@
+/* ---------- Palette: day (light theme) by default, night (dark theme) below ---------- */
+.vars {
+  --cloud-hi: #ffffff;
+  --cloud-lo: #d9e6f1;
+  --hz-top: rgb(244 240 230 / 0);
+  --hz-low: rgb(246 241 230 / 0.95);
+  --bank-hi: #ffffff;
+  --bank-lo: #e7eef4;
+  --far: #b5cadc;
+  --far-lit: #d2e1ed;
+  --snow: #f9fbfd;
+  --rim: rgb(255 255 255 / 0);
+  --mid: #94b1c7;
+  --mid-lit: #b4cadb;
+  --trees: #6e9b98;
+  --trees-front: #5b8886;
+  --rock: #8ea2b1;
+  --rock-lit: #b3c3ce;
+  --wall: #f8f6f0;
+  --wall-shade: #dde2e3;
+  --roof: #4c7eb0;
+  --glass: #93c1e3;
+  --ribs: #f7f9fb;
+  --door: #3e6187;
+  --window: #5a82a6;
+  --trim: #c9a043;
+  --metal: #c3d1dc;
+  --slit: #34506b;
+  --iron: #3f556b;
+  --hill: #7aa49a;
+  --lake-hi: #b0d5ec;
+  --lake-lo: #5f9ccb;
+  --depth: #6aa3cf;
+  --haze: rgb(255 255 255 / 0.6);
+  --shimmer: rgb(255 255 255 / 0.9);
+  --reflect: 0.38;
+  --rail: #f5f2ea;
+  --rail-shade: #d8d0c0;
+  --floor-hi: #ece6d9;
+  --floor-lo: #d8cfbd;
+  --joint: rgb(110 90 60 / 0.16);
+  --cypress: #34605a;
+  --bush: #5f8e6f;
+  --bush-front: #4c7b5d;
+  --folk: #2f465b;
+  --parasol: #e2b552;
+  --water: #8fd3f0;
+  --stone: #e7ecf0;
+  --hull: #f5f2eb;
+  --sail: #ffffff;
+  --wake: rgb(255 255 255 / 0.85);
+  --pod: #ffffff;
+  --edge: 47 70 91;
+  --pod-window: #5a82a6;
+  --pod-light: #fff3c4;
+  --lantern: #fdf6df;
+  --clock: #fdf7e6;
+  --hand: #3b3020;
+  --beacon: #e9b949;
+  --red: #e05a5a;
+  --core: #38bdf8;
+  pointer-events: none;
+}
+:global([data-theme="dark"]) .vars {
+  --cloud-hi: #3d3b85;
+  --cloud-lo: #18184a;
+  --hz-top: rgb(42 33 98 / 0);
+  --hz-low: rgb(58 44 126 / 0.9);
+  --bank-hi: #3a3884;
+  --bank-lo: #1f1e56;
+  --far: #1c2052;
+  --far-lit: #262c68;
+  --snow: #3d4390;
+  --rim: rgb(165 160 255 / 0.55);
+  --mid: #151845;
+  --mid-lit: #1d2258;
+  --trees: #0f1336;
+  --trees-front: #0b0f2d;
+  --rock: #171a43;
+  --rock-lit: #20245a;
+  --wall: #232861;
+  --wall-shade: #1a1e4e;
+  --roof: #2c3277;
+  --glass: #273273;
+  --ribs: #5d67bd;
+  --door: #141738;
+  --window: #181c47;
+  --trim: #d3b06b;
+  --metal: #2e3576;
+  --slit: #9fe8ff;
+  --iron: #0b0e29;
+  --hill: #121640;
+  --lake-hi: #23266a;
+  --lake-lo: #0a0d2b;
+  --depth: #0c0f30;
+  --haze: rgb(160 170 255 / 0.28);
+  --shimmer: rgb(180 188 255 / 0.85);
+  --reflect: 0.6;
+  --rail: #252a63;
+  --rail-shade: #181c4a;
+  --floor-hi: #181b44;
+  --floor-lo: #0d1031;
+  --joint: rgb(150 160 255 / 0.12);
+  --cypress: #0a0e2a;
+  --bush: #111739;
+  --bush-front: #0d1230;
+  --folk: #070a1f;
+  --parasol: #3b2f6b;
+  --water: #67e8f9;
+  --stone: #262b66;
+  --hull: #262b62;
+  --sail: #3a3f86;
+  --wake: rgb(160 170 255 / 0.5);
+  --pod: #2b3170;
+  --edge: 120 130 230;
+  --pod-window: #dff6ff;
+  --pod-light: #ffffff;
+  --lantern: #ffd38a;
+  --clock: #ffe6b0;
+  --hand: #3b2a10;
+  --beacon: #67e8f9;
+  --red: #ff6b6b;
+  --core: #818cf8;
+}
+
+/* Colours change together when the theme flips */
+.sky :is(path, circle),
+.scene :is(path, rect, circle, line) { transition: fill 0.9s ease, stroke 0.9s ease, opacity 0.9s ease; }
+.sky stop,
+.scene stop { transition: stop-color 0.9s ease, stop-opacity 0.9s ease; }
+
+/* ---------- Placement ---------- */
+/* The sky fills the hero */
+.sky {
+  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
+  transform: translateX(calc(var(--px, 0) * -4px));
+}
+/* The scene sits on the bottom edge and scales with the width (see --u in Hero).
+   Past 2000px it stops growing; the land and water drawn beyond the box fill the sides. */
+.scene {
+  position: absolute; left: 50%; bottom: 0; z-index: -1;
+  width: clamp(1100px, 100%, 2000px); height: auto; overflow: visible;
+  translate: -50% 0;
+}
+/* One column: keep the palace under the orbs, which sit at the right */
+@media (max-width: 860px) {
+  .scene { left: auto; right: calc(var(--gutter) + 0.71 * var(--orb) - 590 * var(--u)); translate: none; }
+}
+.layer { transform: translateX(calc(var(--px, 0) * var(--depth, 0px))); }
+
+/* A soft veil behind the text column */
+.veil { position: absolute; inset: 0; z-index: -1; }
+.veil::before,
+.veil::after {
+  content: ""; position: absolute; inset: 0; transition: opacity 0.9s ease;
+  background: radial-gradient(ellipse 46% 58% at 24% 42%, var(--tint) 0%, transparent 100%);
+}
+.veil::before { --tint: rgb(236 243 247 / 0.66); }
+.veil::after { --tint: rgb(7 10 30 / 0.5); opacity: 0; }
+:global([data-theme="dark"]) .veil::before { opacity: 0; }
+:global([data-theme="dark"]) .veil::after { opacity: 1; }
+@media (max-width: 860px) {
+  .veil::before,
+  .veil::after { background: radial-gradient(ellipse 95% 42% at 40% 26%, var(--tint) 0%, transparent 100%); }
+}
+
+/* ---------- Sky ---------- */
+.cloudHi { stop-color: var(--cloud-hi); }
+.cloudLo { stop-color: var(--cloud-lo); }
+.clouds { opacity: 1; transition: opacity 0.9s ease; }
+:global([data-theme="dark"]) .clouds { opacity: 0.7; }
+
+.stars circle { fill: #ffffff; opacity: 0; }
+:global([data-theme="dark"]) .stars circle { opacity: 0.7; }
+.sparkles path { fill: #ffffff; opacity: 0; transform-box: fill-box; transform-origin: center; }
+:global([data-theme="dark"]) .sparkles path { opacity: 0.9; }
+
+/* ---------- Mountains ---------- */
+.hzTop { stop-color: var(--hz-top); }
+.hzLow { stop-color: var(--hz-low); }
+.bankHi { stop-color: var(--bank-hi); }
+.bankLo { stop-color: var(--bank-lo); }
+.bank { opacity: 0.95; transition: opacity 0.9s ease; }
+.mist { opacity: 0.6; transition: opacity 0.9s ease; }
+:global([data-theme="dark"]) .bank { opacity: 0.6; }
+:global([data-theme="dark"]) .mist { opacity: 0.3; }
+
+.far { fill: var(--far); }
+.farLit { fill: var(--far-lit); }
+.snow { fill: var(--snow); }
+.mid { fill: var(--mid); }
+.midLit { fill: var(--mid-lit); }
+.rim { fill: none; stroke: var(--rim); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+
+/* ---------- Far shore ---------- */
+.trees { fill: var(--trees); }
+.treesFront { fill: var(--trees-front); }
+.rock { fill: var(--rock); }
+.rockLit { fill: var(--rock-lit); }
+.hill { fill: var(--hill); }
+.wall { fill: var(--wall); }
+.wallShade { fill: var(--wall-shade); }
+.roof { fill: var(--roof); }
+.glass { fill: var(--glass); }
+.door { fill: var(--door); }
+.metal { fill: var(--metal); }
+.slit { fill: var(--slit); }
+.window { fill: var(--window); }
+.ribs,
+.mast { fill: none; stroke: var(--ribs); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.mast { stroke: var(--iron); }
+:global([data-theme="dark"]) .mast { stroke: #3a4192; }
+.trim { fill: none; stroke: var(--trim); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.iron { fill: none; stroke: var(--iron); stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+:global([data-theme="dark"]) .iron { stroke: #3a4192; }
+.pennant { fill: var(--trim); }
+.oculi circle { fill: var(--window); }
+:global([data-theme="dark"]) .oculi circle { fill: #ffd27a; }
+
+/* Night: windows and the glass halls light up */
+.lit { fill: #ffd27a; opacity: 0; }
+:global([data-theme="dark"]) .lit { opacity: 1; }
+.glow { opacity: 0; }
+:global([data-theme="dark"]) .glow { opacity: 0.78; }
+.finial { fill: var(--trim); }
+:global([data-theme="dark"]) .finial { fill: #d9d2ff; filter: drop-shadow(0 0 4px #a597ff); }
+
+.clockFace { fill: var(--clock); stroke: var(--trim); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+:global([data-theme="dark"]) .clockFace { filter: drop-shadow(0 0 3px rgb(255 211 138 / 0.9)); }
+.hand { stroke: var(--hand); stroke-width: 1px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+/* Beacons and the radio mast's signal */
+.beacon { fill: var(--beacon); }
+.redLight { fill: var(--red); }
+.ring { fill: none; stroke: var(--beacon); stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0; transform-box: fill-box; transform-origin: center; }
+
+/* Hydro: the channel along the viaduct and the core of the waterworks tower */
+.channel,
+.core { fill: none; stroke: var(--core); stroke-width: 1.5px; stroke-dasharray: 10 8; vector-effect: non-scaling-stroke; }
+.core { stroke-width: 2px; stroke-dasharray: 4 5; }
+
+/* The pod line */
+.pod { transform: translateX(560px); }
+.podBody { fill: var(--pod); stroke: var(--iron); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+:global([data-theme="dark"]) .podBody { stroke: #67e8f9; }
+.podWindow { fill: var(--pod-window); }
+.podLight { fill: var(--pod-light); }
+
+/* ---------- Lake ---------- */
+.lakeHi { stop-color: var(--lake-hi); }
+.lakeLo { stop-color: var(--lake-lo); }
+.depthClear { stop-color: var(--depth); stop-opacity: 0; }
+.depthFull { stop-color: var(--depth); stop-opacity: 0.92; }
+.reflection { opacity: var(--reflect); transition: opacity 0.9s ease; }
+.haze { fill: var(--haze); }
+.shimmer path { fill: none; stroke: var(--shimmer); stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: 0.5; }
+
+.hull { fill: var(--hull); }
+.sail { fill: var(--sail); }
+.wake { fill: none; stroke: var(--wake); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.bob { transform-box: fill-box; transform-origin: 50% 100%; }
+.ferry { transform: translate(560px, 752px); }
+
+/* ---------- Promenade ---------- */
+.floorHi { stop-color: var(--floor-hi); }
+.floorLo { stop-color: var(--floor-lo); }
+.rail { fill: var(--rail); }
+.railShade { fill: var(--rail-shade); }
+.joints { fill: none; stroke: var(--joint); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.bush { fill: var(--bush); }
+.bushFront { fill: var(--bush-front); }
+.cypress { fill: var(--cypress); }
+.stone { fill: var(--stone); stroke: rgb(var(--edge) / 0.3); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.pool { fill: var(--water); }
+.jet { fill: none; stroke: var(--water); stroke-width: 1.6px; stroke-linecap: round; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+:global([data-theme="dark"]) .jet { filter: drop-shadow(0 0 2px #67e8f9); }
+.fountainGlow { opacity: 0; }
+:global([data-theme="dark"]) .fountainGlow { opacity: 1; }
+
+.post { fill: none; stroke: var(--iron); stroke-width: 1.8; }
+.ironFill { fill: var(--iron); }
+.lantern { fill: var(--lantern); }
+.halo { opacity: 0; }
+:global([data-theme="dark"]) .halo { opacity: 1; }
+
+.folk { fill: var(--folk); }
+.limbs { fill: var(--folk); stroke: var(--folk); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.leash { fill: none; stroke: var(--folk); stroke-width: 0.6; }
+.parasol { fill: var(--parasol); }
+
+.fireflies circle { fill: #fff6c2; opacity: 0; }
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .drift { animation: drift var(--dur) ease-in-out infinite alternate; }
+  :global([data-theme="dark"]) .stars circle { animation: twinkle var(--dur) ease-in-out var(--delay) infinite; }
+  :global([data-theme="dark"]) .sparkles path { animation: sparkle var(--dur) ease-in-out var(--delay) infinite; }
+  .ring { animation: signal 4.5s ease-out var(--delay, 0s) infinite; }
+  .redLight { animation: blink 2.4s steps(1) infinite; }
+  .channel { animation: flow 2.6s linear infinite; }
+  .core { animation: rise 1.4s linear infinite; }
+  .pod { animation: pod 28s linear infinite; }
+  .ferry { animation: ferry 96s linear -40s infinite; }
+  .bob { animation: bob 6s ease-in-out infinite; }
+  .shimmer path { animation: shimmer var(--dur) ease-in-out var(--delay) infinite; }
+  .jet { animation: pour 1.4s linear infinite; }
+  :global([data-theme="dark"]) .flicker { animation: lights var(--dur) ease-in-out var(--delay) infinite; }
+  :global([data-theme="dark"]) .fireflies circle { animation: firefly var(--dur) ease-in-out var(--delay) infinite; }
+}
+@keyframes drift { to { transform: translateX(var(--drift)); } }
+@keyframes twinkle { 50% { opacity: 0.15; } }
+@keyframes sparkle {
+  0%, 100% { transform: scale(0.4); opacity: 0.2; }
+  50% { transform: scale(1); opacity: 1; }
+}
+@keyframes signal {
+  0% { transform: scale(0.1); opacity: 0.85; }
+  100% { transform: scale(1); opacity: 0; }
+}
+@keyframes blink { 50% { opacity: 0.15; } }
+@keyframes flow { to { stroke-dashoffset: -36; } }
+@keyframes rise { to { stroke-dashoffset: 18; } }
+@keyframes pour { to { stroke-dashoffset: -14; } }
+/* The pod runs right to left along the viaduct and fades out at each end */
+@keyframes pod {
+  0% { transform: translateX(766px); opacity: 0; }
+  5% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateX(238px); opacity: 0; }
+}
+@keyframes ferry {
+  from { transform: translate(-90px, 752px); }
+  to { transform: translate(1690px, 752px); }
+}
+@keyframes bob { 50% { transform: translateY(1.2px) rotate(-1.5deg); } }
+@keyframes shimmer { 50% { opacity: 0.06; } }
+@keyframes lights { 0%, 38% { opacity: 1; } 46%, 84% { opacity: 0; } 92%, 100% { opacity: 1; } }
+@keyframes firefly {
+  0%, 100% { transform: translate(0, 0); opacity: 0; }
+  30% { opacity: 1; }
+  50% { transform: translate(6px, -10px); opacity: 0.9; }
+  75% { opacity: 0.2; }
+}

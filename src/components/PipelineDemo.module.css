@@ -1,0 +1,122 @@
+/* Telemetry console: hairline frame with corner crosshairs, dials joined by glass conduits */
+.console {
+  --arm: 13px;
+  position: relative; display: grid; gap: 1.6rem;
+  padding: clamp(1.1rem, 3vw, 1.9rem); border-radius: 3px;
+  background: var(--glass); border: 1px solid var(--card-line);
+  backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2);
+}
+.console::before {
+  --h: linear-gradient(var(--cross), var(--cross));
+  content: ""; position: absolute; inset: -7px; pointer-events: none;
+  background:
+    var(--h) left 0 top 6px / var(--arm) 1px no-repeat, var(--h) left 6px top 0 / 1px var(--arm) no-repeat,
+    var(--h) right 0 top 6px / var(--arm) 1px no-repeat, var(--h) right 6px top 0 / 1px var(--arm) no-repeat,
+    var(--h) left 0 bottom 6px / var(--arm) 1px no-repeat, var(--h) left 6px bottom 0 / 1px var(--arm) no-repeat,
+    var(--h) right 0 bottom 6px / var(--arm) 1px no-repeat, var(--h) right 6px bottom 0 / 1px var(--arm) no-repeat;
+}
+
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 1.5rem; }
+.title { font-size: clamp(1.4rem, 2.6vw, 1.75rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
+.sub { margin-top: 0.35rem; color: var(--muted); font-size: 0.95rem; max-width: 52ch; }
+
+.spin {
+  width: 15px; height: 15px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--on-primary) 35%, transparent); border-top-color: var(--on-primary);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Stages are hairline dials */
+.flow { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+.step {
+  position: relative; display: grid; justify-items: center; gap: 0.25rem; text-align: center;
+  padding: 0.25rem 0.25rem 0.5rem; border-radius: 6px; outline-offset: 2px; cursor: default;
+}
+.gauge { position: relative; z-index: 1; display: grid; place-items: center; width: 64px; height: 64px; }
+.dial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bezel { fill: var(--surface); stroke: var(--hairline-gold); stroke-width: 1; }
+.tick { stroke: var(--ink); stroke-width: 1; opacity: 0.35; }
+.face { fill: none; stroke: var(--line); stroke-width: 1; }
+.arc {
+  fill: none; stroke: var(--stream); stroke-width: 2; stroke-linecap: round;
+  stroke-dasharray: 100; stroke-dashoffset: 100;
+}
+.step[data-state="running"] .arc { stroke-dashoffset: 0; transition: stroke-dashoffset var(--dur) linear; filter: drop-shadow(0 0 3px var(--stream)); }
+.step[data-state="passed"] .arc { stroke-dashoffset: 0; }
+.step[data-state="passed"] .bezel { fill: color-mix(in srgb, var(--stream) 12%, var(--surface)); stroke: var(--stream); }
+
+.icon { position: relative; display: grid; place-items: center; color: var(--muted); transition: color 0.3s; }
+.step[data-state="running"] .icon,
+.step[data-state="passed"] .icon { color: var(--ink); }
+
+.name { margin-top: 0.35rem; font-weight: 600; font-size: 0.92rem; color: var(--ink); line-height: 1.25; letter-spacing: -0.01em; }
+.tool { font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.74rem; color: var(--muted); }
+
+/* Glass conduit to the next dial; the stream fills it as each stage passes */
+.seg {
+  position: absolute; top: calc(0.25rem + 32px - 3px); left: calc(50% + 36px); width: calc(100% - 72px + 0.5rem); height: 6px;
+  border-block: 1px solid var(--hairline-gold); background: color-mix(in srgb, var(--stream) 8%, transparent);
+}
+.seg i { position: absolute; inset: 0; overflow: hidden; }
+.seg i::after {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--stream) 45%, transparent), var(--stream));
+  box-shadow: 0 0 8px var(--stream);
+  transition: width 0.45s ease-out;
+}
+.step[data-state="passed"] .seg i::after { width: 100%; }
+
+.tip {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; z-index: 5; width: min(240px, 60vw);
+  padding: 0.6rem 0.75rem; border-radius: 6px; font-size: 0.82rem; line-height: 1.45; text-align: left;
+  color: var(--bg); background: var(--ink); box-shadow: 0 12px 24px -12px rgb(0 0 0 / 0.5);
+  opacity: 0; visibility: hidden; transform: translate(-50%, 4px); transition: opacity 0.18s, transform 0.18s, visibility 0.18s;
+  pointer-events: none;
+}
+.step:first-child .tip { left: 0; transform: translate(0, 4px); }
+.step:last-child .tip { left: auto; right: 0; transform: translate(0, 4px); }
+.step:hover .tip,
+.step:focus-visible .tip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.step:first-child:hover .tip, .step:first-child:focus-visible .tip,
+.step:last-child:hover .tip, .step:last-child:focus-visible .tip { transform: translate(0, 0); }
+
+/* Terminal */
+.term { border-radius: 3px; overflow: hidden; background: #071725; color: #cfe3ee; border: 1px solid #1c3a55; }
+:global([data-theme="dark"]) .term { background: #070a1c; border-color: #262d5c; }
+.termBar {
+  display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.85rem;
+  font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.76rem; color: #87a6ba;
+  border-bottom: 1px solid #16324a;
+}
+:global([data-theme="dark"]) .termBar { border-bottom-color: #1d2350; color: #8e95bf; }
+.file::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 0.55rem; transform: rotate(45deg); background: var(--stream); vertical-align: 1px; }
+.termStatus { padding: 0.12rem 0.5rem; border-radius: 999px; background: #10283c; }
+.termStatus[data-state="running"] { color: #fde68a; background: #2f2817; }
+.termStatus[data-state="passed"] { color: #8be0c0; background: #0f3a2e; }
+.termBody {
+  margin: 0; height: 168px; overflow: auto; padding: 0.8rem 0.9rem;
+  font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.8rem; line-height: 1.7; white-space: pre-wrap;
+}
+.ln { display: block; }
+@media (prefers-reduced-motion: no-preference) { .ln { animation: line-in 0.25s ease-out; } }
+@keyframes line-in { from { opacity: 0; transform: translateY(3px); } }
+.cmd { color: #ffffff; }
+.dim { color: #7f9bb0; }
+.tag { color: #e3c88a; }
+.ok { color: #8be0c0; }
+
+@media (max-width: 720px) {
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .step {
+    grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto auto; justify-items: start;
+    column-gap: 0.85rem; row-gap: 0; text-align: left; padding: 0 0 1.6rem;
+  }
+  .gauge { grid-row: 1 / span 2; width: 52px; height: 52px; }
+  .name { margin-top: 0.35rem; align-self: end; }
+  .tool { align-self: start; }
+  .seg { top: 54px; left: 23px; width: 6px; height: calc(100% - 56px); border-block: 0; border-inline: 1px solid var(--hairline-gold); }
+  .seg i::after { right: 0; width: auto; height: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--stream) 45%, transparent), var(--stream)); transition-property: height; }
+  .step[data-state="passed"] .seg i::after { width: auto; height: 100%; }
+  .tip { display: none; }
+}

@@ -1,0 +1,126 @@
+.dg {
+  margin: 0; display: flex; flex-direction: column; gap: 1.25rem; position: relative;
+  padding: clamp(1rem, 2.5vw, 1.5rem); border-radius: 4px;
+  background: var(--bg); border: 1px solid var(--card-line);
+}
+
+.row { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 1rem; align-items: center; }
+.label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+
+.flow { display: flex; align-items: stretch; }
+.flow > :global(.node) { flex: 1 1 0; }
+
+.group { flex: 1.15 1 0; min-width: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.group :global(.node) { padding: 0.55rem 0.75rem; flex: 1 1 auto; }
+.caption { font-size: 0.78rem; font-weight: 600; color: var(--brass-ink); }
+/* Figure caption sits under the drawing */
+figcaption.caption {
+  order: 99; margin-top: 0.2rem; padding-top: 0.7rem; border-top: 1px solid currentColor;
+  font-size: 0.9rem; font-weight: 400; font-style: italic; line-height: 1.45; color: var(--news-muted);
+  border-top-color: color-mix(in srgb, var(--news-rule) 30%, transparent);
+}
+figcaption.caption b { font-style: normal; font-weight: 700; color: var(--news-ink); }
+
+.note { margin-top: 0.6rem; font-size: 0.84rem; color: var(--muted); }
+
+.steps,
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.steps li,
+.chips li {
+  display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.38rem 0.7rem; border-radius: 4px;
+  font-size: 0.85rem; background: var(--surface); border: 1px solid var(--line); color: var(--body);
+}
+.chips li::before { content: ""; width: 5px; height: 5px; transform: rotate(45deg); background: var(--stream); }
+.steps { counter-reset: st; }
+.steps li { counter-increment: st; }
+.steps li::before {
+  content: counter(st); display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.68rem; font-weight: 600; background: var(--primary-soft); color: var(--primary);
+}
+
+/* Node extras */
+.meta { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.3rem; font-size: 0.78rem; font-style: normal; color: var(--brass-ink); }
+.jobSteps { margin-top: 0.55rem; padding-left: 1.1rem; display: grid; gap: 0.25rem; font-size: 0.8rem; line-height: 1.4; color: var(--body); }
+.jobSteps li::marker { color: var(--brass); font-weight: 600; }
+.job { border-color: color-mix(in srgb, var(--brass) 55%, var(--line)); background: linear-gradient(180deg, var(--brass-soft), transparent 55%), var(--surface); }
+.result { background: linear-gradient(180deg, var(--aqua-soft), transparent 70%), var(--surface); }
+
+.stack { display: flex; flex-direction: column; gap: 3px; margin-top: 0.55rem; }
+.stack span { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.22rem 0.5rem; border-radius: 3px; background: var(--surface-2); font-size: 0.76rem; color: var(--body); }
+.stack b { font-weight: 600; color: var(--ink); }
+.stack em { font-style: normal; color: var(--muted); font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.72rem; }
+.stack .accent em { color: var(--primary); font-weight: 600; }
+
+.outcomes { display: flex; flex-direction: column; gap: 3px; margin-top: 0.55rem; }
+.outcomes span { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--body); }
+.outcomes span::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--aqua); }
+.outcomes span[data-ok="false"]::before { background: var(--brass); }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.5rem; padding: 0.12rem 0.5rem;
+  border-radius: 999px; font-size: 0.74rem; font-weight: 600; font-style: normal;
+}
+.pill[data-tone="private"] { background: var(--brass-soft); color: var(--brass-ink); }
+.pill[data-tone="public"] { background: var(--primary-soft); color: var(--primary); }
+
+/* Tiny drawing of a signature inside the "Recipient's inbox" node */
+.miniSig { display: grid; gap: 4px; margin-top: 0.6rem; padding: 0.55rem; border-radius: 3px; background: var(--surface); border: 1px solid var(--line); }
+.miniSig span { display: block; height: 5px; border-radius: 3px; background: var(--line-strong); }
+.miniSig .msName { width: 55%; height: 7px; background: var(--ink); opacity: 0.75; }
+.miniSig .msTitle { width: 40%; }
+.miniSig .msRule { width: 100%; height: 1.5px; background: var(--brass); }
+.miniSig .msLine { width: 70%; }
+.miniSig .short { width: 45%; }
+.miniSig .msBanner { width: 100%; height: 16px; border-radius: 4px; background: linear-gradient(90deg, var(--aqua), var(--primary)); opacity: 0.8; }
+
+@media (max-width: 860px) {
+  .row { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .flow { flex-direction: column; }
+  .flow > :global(.node),
+  .group { flex: 0 0 auto; }
+}
+
+/* ---------- Print: the diagram as an engraved newspaper plate ---------- */
+.dg[data-variant="print"] {
+  background: transparent; border: 1px solid var(--news-rule); border-radius: 0;
+  font-family: var(--font-newsprint), Georgia, serif; color: var(--news-ink);
+}
+.dg[data-variant="print"] .flow { align-items: center; }
+.dg[data-variant="print"] .flow > :global(.node) { align-self: center; }
+.dg[data-variant="print"] .label { color: var(--news-ink); font-style: italic; font-weight: 400; font-size: 0.9rem; }
+.dg[data-variant="print"] .caption:not(figcaption) { color: var(--news-ink); font-style: italic; font-weight: 400; }
+.dg[data-variant="print"] :global(.node) {
+  border-radius: 2px; background: var(--paper); border: 1px solid color-mix(in srgb, var(--news-rule) 75%, transparent);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--news-rule) 18%, transparent);
+}
+.dg[data-variant="print"] :global(.node):hover { box-shadow: 3px 3px 0 color-mix(in srgb, var(--news-rule) 30%, transparent); border-color: var(--news-rule); }
+.dg[data-variant="print"] :global(.node) strong { color: var(--news-ink); font-size: 0.95rem; }
+.dg[data-variant="print"] :global(.node) > span { color: var(--news-muted); font-size: 0.86rem; }
+.dg[data-variant="print"] .job,
+.dg[data-variant="print"] .result { background: var(--paper-2); }
+.dg[data-variant="print"] .stack span { background: var(--paper-2); color: var(--news-ink); border-radius: 0; }
+.dg[data-variant="print"] .stack b,
+.dg[data-variant="print"] .stack em,
+.dg[data-variant="print"] .stack .accent em { color: var(--news-ink); }
+.dg[data-variant="print"] .outcomes span { color: var(--news-ink); }
+.dg[data-variant="print"] .outcomes span::before { background: var(--news-ink); border-radius: 0; transform: rotate(45deg); width: 6px; height: 6px; }
+.dg[data-variant="print"] .outcomes span[data-ok="false"]::before { background: transparent; border: 1.2px solid var(--news-ink); }
+.dg[data-variant="print"] .pill { border-radius: 0; background: transparent; color: var(--news-ink); border: 1px solid var(--news-ink); font-style: italic; font-weight: 400; }
+.dg[data-variant="print"] :is(.steps, .chips) li { border-radius: 0; background: var(--paper); border-color: color-mix(in srgb, var(--news-rule) 60%, transparent); color: var(--news-ink); font-size: 0.9rem; }
+.dg[data-variant="print"] .chips li::before { background: var(--news-ink); border-radius: 0; transform: rotate(45deg); width: 5px; height: 5px; }
+.dg[data-variant="print"] .steps li::before { background: var(--news-ink); color: var(--paper); font-family: var(--font-newsprint), serif; }
+.dg[data-variant="print"] .note { color: var(--news-muted); font-style: italic; }
+/* Pipes become inked double rules */
+.dg[data-variant="print"] :global(.pipe) {
+  background: linear-gradient(180deg, transparent 3px, var(--news-ink) 3px, var(--news-ink) 4.2px, transparent 4.2px, transparent 7.8px, var(--news-ink) 7.8px, var(--news-ink) 9px, transparent 9px);
+}
+.dg[data-variant="print"] :global(.pipe)::before,
+.dg[data-variant="print"] :global(.pipe)::after { background: var(--news-ink); width: 1.5px; top: -1px; height: 14px; }
+.dg[data-variant="print"] :global(.pipe) i { background: var(--news-ink); box-shadow: none; width: 5px; height: 5px; margin-top: -2.5px; }
+@media (max-width: 860px) {
+  .dg[data-variant="print"] :global(.pipe) {
+    background: linear-gradient(90deg, transparent 3px, var(--news-ink) 3px, var(--news-ink) 4.2px, transparent 4.2px, transparent 7.8px, var(--news-ink) 7.8px, var(--news-ink) 9px, transparent 9px);
+  }
+  .dg[data-variant="print"] :global(.pipe)::before,
+  .dg[data-variant="print"] :global(.pipe)::after { width: 14px; height: 1.5px; left: -1px; }
+}

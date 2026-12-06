@@ -1,0 +1,17 @@
+.work { overflow-x: clip; }
+.inner { position: relative; }
+
+/* Hairline astrolabe in the top-right background */
+.astrolabe {
+  position: absolute; z-index: 0; top: -9rem; right: -14rem;
+  width: min(640px, 70vw); height: auto; overflow: visible; pointer-events: none;
+  color: var(--ink); opacity: 0.15;
+}
+:global([data-theme="dark"]) .astrolabe { color: #c7d2fe; opacity: 0.16; }
+.inner > :global(.sec-head) { position: relative; z-index: 1; }
+
+.cards { position: relative; z-index: 1; }
+
+@media (max-width: 860px) {
+  .astrolabe { top: -5rem; right: -9rem; width: 110vw; opacity: 0.1; }
+}
