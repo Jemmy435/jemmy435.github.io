@@ -48,62 +48,9 @@ export interface Rect { x: number; y: number; w: number; h: number }
 export interface Flicker extends Rect { dur: number; delay: number }
 export interface Spark { x: number; y: number; r: number; dur: number; delay: number }
 export interface Dash { x: number; y: number; w: number; dur: number; delay: number }
-export interface Puff { cx: number; cy: number; r: number }
-export interface Cloud { x: number; y: number; puffs: Puff[]; drift: number; dur: number }
 
-/** A row of overlapping circles whose bottoms are cut flat at y = 0, tallest in the middle. */
-function puffs(rand: Rand, width: number, height: number): Puff[] {
-  const out: Puff[] = [];
-  let x = -width / 2;
-  while (x < width / 2) {
-    const t = (x + width / 2) / width;
-    const r = n(height * (0.42 + 0.58 * Math.sin(Math.PI * t)) * (0.8 + rand() * 0.35));
-    out.push({ cx: n(x + r * 0.45), cy: n(-r * 0.45), r });
-    x += r * (0.7 + rand() * 0.35);
-  }
-  return out;
-}
 
 /* ---------------- Mountains ---------------- */
-
-const FAR: Pt[] = [
-  [-600, 452], [-520, 420], [-440, 452], [-350, 400], [-260, 440], [-170, 414], [-90, 470], [40, 498], [120, 512],
-  [250, 460], [330, 484], [430, 450], [530, 492], [640, 456], [730, 476], [830, 406], [890, 428], [970, 380],
-  [1050, 426], [1130, 404], [1210, 440], [1300, 362], [1360, 390], [1430, 328], [1510, 384], [1570, 364],
-  [1660, 410], [1740, 372], [1820, 416], [1910, 352], [1990, 396], [2080, 366], [2150, 408], [2200, 392],
-];
-const MID: Pt[] = [
-  [-600, 570], [-500, 552], [-410, 580], [-310, 546], [-220, 578], [-120, 560], [-40, 600], [60, 580], [150, 592],
-  [250, 558], [340, 586], [440, 568], [540, 594], [640, 568], [740, 598], [830, 574], [920, 600], [1000, 588],
-  [1080, 606], [1180, 592], [1260, 568], [1340, 550], [1420, 576], [1500, 558], [1580, 582], [1660, 566],
-  [1760, 590], [1850, 556], [1950, 584], [2050, 560], [2150, 586], [2200, 574],
-];
-
-/** The great massif in the middle distance: three sharp peaks over lower shoulders. */
-const MASSIF: Pt[] = [
-  [360, 640], [430, 560], [500, 506], [560, 404], [604, 438], [650, 330], [700, 376], [760, 238], [800, 302],
-  [842, 270], [884, 290], [932, 362], [980, 346], [1040, 424], [1110, 488], [1200, 640],
-];
-
-/** Height of a ridge line at x, read off its points. */
-function lineY(pts: readonly Pt[], x: number): number {
-  for (let i = 1; i < pts.length; i++) {
-    const [x0, y0] = at(pts, i - 1);
-    const [x1, y1] = at(pts, i);
-    if (x <= x1) return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
-  }
-  return at(pts, pts.length - 1)[1];
-}
-
-/** Gullies running down from each summit. */
-function crags(pts: readonly Pt[]): string {
-  return summits(pts)
-    .map(({ p: [x, y] }) => {
-      const h = SHORE - y;
-      return `M${x} ${y + 6} L${n(x - 8)} ${n(y + h * 0.22)} L${n(x - 4)} ${n(y + h * 0.38)} M${n(x + 6)} ${n(y + h * 0.12)} L${n(x + 16)} ${n(y + h * 0.3)} L${n(x + 12)} ${n(y + h * 0.46)}`;
-    })
-    .join(" ");
-}
 
 /** An alpine meadow: a band with a rolling top edge, clipped to the mountain it covers. */
 function meadow(x0: number, x1: number, top: number, amp: number): string {
@@ -130,54 +77,65 @@ function pines(rand: Rand, count: number, xs: [number, number], ground: (x: numb
   return { dark: dark.trim(), lit: lit.trim() };
 }
 
-function range(pts: readonly Pt[]): string {
-  const first = at(pts, 0);
-  const last = at(pts, pts.length - 1);
-  return `M${first[0]} ${SHORE} ` + pts.map(([x, y]) => `L${x} ${y}`).join(" ") + ` L${last[0]} ${SHORE} Z`;
+/* ---------------- Faceted, low-poly mountains and clouds ---------------- */
+
+/** One mountain split into flat facets. `facets[i]` holds every facet of shade i (0 brightest, 4 darkest). */
+export interface Peak { facets: string[]; snow: string; outline: string; x: number; top: number; hl: number; hr: number; base: number }
+
+type XY = [number, number];
+const mix = (p: XY, q: XY, t: number): XY => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+const tri = (...ps: XY[]) => `M${ps.map(([x, y]) => `${n(x)} ${n(y)}`).join(" L")} Z`;
+
+/** Light comes from the upper left: the left face is lit, the right face falls into shade. */
+function facetPeak(rand: Rand, x: number, top: number, hl: number, hr: number, base: number, snowAbove: number): Peak {
+  const A: XY = [x, top];
+  const L: XY = [x - hl, base];
+  const R: XY = [x + hr, base];
+  const h = base - top;
+  const F: XY = [x + (rand() - 0.35) * hr * 0.4, base];
+  const S = mix(A, L, 0.38 + rand() * 0.2);
+  const Q: XY = [(L[0] + F[0]) / 2 + (rand() - 0.5) * hl * 0.2, base - h * (0.18 + rand() * 0.18)];
+  const T = mix(A, R, 0.4 + rand() * 0.2);
+  const U: XY = [(F[0] + R[0]) / 2 + (rand() - 0.5) * hr * 0.2, base - h * (0.15 + rand() * 0.2)];
+  const facets = ["", "", "", "", ""];
+  const add = (i: number, d: string) => { facets[i] += ` ${d}`; };
+  add(1, tri(A, S, Q)); add(2, tri(S, L, Q)); add(1, tri(L, F, Q)); add(0, tri(A, Q, F));
+  add(3, tri(A, F, U)); add(2, tri(A, U, T)); add(3, tri(T, U, R)); add(4, tri(F, R, U));
+  const snow = top < snowAbove
+    ? `M${n(A[0])} ${n(A[1])} L${mix(A, S, 0.55).map(n).join(" ")} L${mix(A, Q, 0.3).map(n).join(" ")} L${mix(A, F, 0.22).map(n).join(" ")} L${mix(A, U, 0.3).map(n).join(" ")} L${mix(A, T, 0.42).map(n).join(" ")} Z`
+    : "";
+  return { facets: facets.map((f) => f.trim()), snow, outline: tri(A, L, R), x, top, hl, hr, base };
 }
 
-function summits(pts: readonly Pt[]) {
-  const out: Array<{ p: Pt; prev: Pt; next: Pt }> = [];
-  for (let i = 1; i < pts.length - 1; i++) {
-    const p = at(pts, i);
-    const prev = at(pts, i - 1);
-    const next = at(pts, i + 1);
-    if (p[1] < prev[1] && p[1] < next[1]) out.push({ p, prev, next });
+/** A row of peaks; [x, top, left half-width, right half-width]. */
+function peaks(rand: Rand, list: Array<[number, number, number, number]>, base: number, snowAbove: number): Peak[] {
+  return list.map(([x, top, hl, hr]) => facetPeak(rand, x, top, hl, hr, base, snowAbove));
+}
+
+/** Highest point of a row of peaks at x (smallest y), or the base where there is none. */
+function skyline(list: Peak[], x: number): number {
+  let y = Infinity;
+  for (const p of list) {
+    if (x < p.x - p.hl || x > p.x + p.hr) continue;
+    const k = x < p.x ? (p.x - x) / p.hl : (x - p.x) / p.hr;
+    y = Math.min(y, p.top + (p.base - p.top) * k);
   }
-  return out;
+  return y === Infinity ? (list[0]?.base ?? SHORE) : y;
 }
 
-/** The sunlit left face of each peak, split from the shade by a ragged ridge. */
-function litFaces(pts: readonly Pt[]): string {
-  return summits(pts)
-    .map(({ p: [x, y], prev: [px, py] }) => {
-      const d = py - y;
-      return `M${x} ${y} L${n(x + 3)} ${n(y + d * 0.35)} L${n(x - 2)} ${n(y + d * 0.7)} L${n(x + 4)} ${n(y + d * 1.1)} L${px} ${py} Z`;
-    })
-    .join(" ");
-}
-
-/** Snow on the peaks taller than `above`. */
-function snow(pts: readonly Pt[], above: number): string {
-  return summits(pts)
-    .filter(({ p }) => p[1] < above)
-    .map(({ p: [x, y], prev: [px, py], next: [nx, ny] }) => {
-      const lx = x + (px - x) * 0.3;
-      const ly = y + (py - y) * 0.3;
-      const rx = x + (nx - x) * 0.24;
-      const ry = y + (ny - y) * 0.24;
-      const j = (t: number, dy: number) => `${n(lx + (rx - lx) * t)} ${n(ly + (ry - ly) * t + dy)}`;
-      return `M${x} ${y} L${n(lx)} ${n(ly)} L${j(0.25, 5)} L${j(0.45, -1)} L${j(0.62, 6)} L${j(0.8, 1)} L${n(rx)} ${n(ry)} Z`;
-    })
-    .join(" ");
-}
-
-/** Rim light along each summit, for the night sky to catch. */
-function rims(pts: readonly Pt[]): string {
-  return summits(pts)
-    .map(({ p: [x, y], prev: [px, py], next: [nx, ny] }) =>
-      `M${n(x + (px - x) * 0.4)} ${n(y + (py - y) * 0.4)} L${x} ${y} L${n(x + (nx - x) * 0.3)} ${n(y + (ny - y) * 0.3)}`)
-    .join(" ");
+/** An angular, two-tone cloud with a flat base at y = 0. */
+export interface FacetCloud { x: number; y: number; light: string; shade: string; drift: number; dur: number }
+function facetCloud(rand: Rand, w: number, h: number): { light: string; shade: string } {
+  const k = 7 + Math.floor(rand() * 3);
+  const top: XY[] = [[-w / 2, 0]];
+  for (let i = 1; i < k; i++) {
+    const t = i / k;
+    top.push([-w / 2 + w * t + (rand() - 0.5) * (w / k) * 0.5, -h * (0.25 + 0.75 * Math.sin(Math.PI * t)) * (0.7 + rand() * 0.45)]);
+  }
+  top.push([w / 2, 0]);
+  const light = `M${top.map(([x, y]) => `${n(x)} ${n(y)}`).join(" L")} Z`;
+  const shade = tri([-w * 0.46, 0], [-w * 0.3, -h * 0.26], [-w * 0.06, -h * 0.18], [w * 0.18, -h * 0.32], [w * 0.4, -h * 0.16], [w * 0.47, 0]);
+  return { light, shade };
 }
 
 /** Wooded shore: rounded tree crowns along a base line. */
@@ -588,13 +546,35 @@ function buildScene() {
   const sparkles: Spark[] = [[1030, 64], [1460, 120], [560, 40], [1250, 300], [1540, 230], [880, 170], [320, 34]].map(([x, y]) => ({
     x: x as number, y: y as number, r: n(3.5 + r() * 3.5), dur: n(4 + r() * 4), delay: n(-r() * 6),
   }));
-  const clouds: Cloud[] = ([
-    [1250, 168, 270, 48, 50, 110],
-    [1500, 300, 190, 32, -40, 95],
-    [200, 66, 170, 26, 30, 120],
-    [780, 96, 220, 34, -36, 130],
-    [1000, 262, 120, 20, 24, 90],
-  ] as const).map(([x, y, w, h, drift, dur]) => ({ x, y, puffs: puffs(r, w, h), drift, dur }));
+  // Far range: a long row of hazy sharp peaks
+  const farList: Array<[number, number, number, number]> = [];
+  for (let x = X0; x < X1 + 100; ) {
+    farList.push([n(x), n(330 + r() * 110), n(70 + r() * 70), n(70 + r() * 70)]);
+    x += 80 + r() * 90;
+  }
+  const farPeaks = peaks(r, farList, 600, 400);
+  // The main peaks: the great massif in the middle, and a ridge behind the town
+  const mainPeaks = peaks(r, [
+    [650, 380, 112, 104], [760, 322, 104, 118], [1090, 352, 124, 112], [980, 288, 118, 132], [866, 226, 150, 166],
+    [1340, 376, 96, 100], [1450, 330, 104, 112], [1580, 356, 92, 112], [1720, 300, 120, 124], [1890, 352, 110, 120],
+    [2060, 318, 124, 122], [-60, 360, 120, 110], [-260, 320, 130, 120], [-450, 370, 110, 120],
+  ], 640, 400);
+  // Green foothills in front
+  const hillList: Array<[number, number, number, number]> = [];
+  for (let x = X0; x < X1 + 100; ) {
+    hillList.push([n(x), n(548 + r() * 46), n(90 + r() * 80), n(90 + r() * 80)]);
+    x += 110 + r() * 90;
+  }
+  const hills = peaks(r, hillList, 650, 0);
+
+  const facetClouds: FacetCloud[] = ([
+    [1250, 176, 330, 70, 50, 110],
+    [1520, 318, 240, 48, -40, 95],
+    [210, 74, 220, 40, 30, 120],
+    [790, 104, 280, 52, -36, 130],
+    [1020, 268, 150, 30, 24, 90],
+    [470, 236, 120, 22, -20, 100],
+  ] as const).map(([x, y, w, h, drift, dur]) => ({ x, y, drift, dur, ...facetCloud(r, w, h) }));
 
   const shimmer: Dash[] = Array.from({ length: 110 }, () => {
     const y = 668 + r() * (LAKE_END - 676);
@@ -606,19 +586,13 @@ function buildScene() {
   }));
 
   return {
-    far: range(FAR),
-    farLit: litFaces(FAR),
-    snow: snow(FAR, 446),
-    farRims: rims(FAR),
-    massif: range(MASSIF),
-    massifLit: litFaces(MASSIF),
-    massifSnow: snow(MASSIF, 420),
-    massifCrags: crags(MASSIF),
-    massifMeadow: meadow(360, 1200, 486, 22),
-    massifPines: pines(r, 46, [430, 1140], (x) => Math.max(lineY(MASSIF, x), 486 + 22), [14, 120], [9, 16]),
-    mid: range(MID),
-    midLit: litFaces(MID),
-    midPines: pines(r, 70, [X0 + 40, X1 - 40], (x) => lineY(MID, x), [8, 50], [8, 14]),
+    farPeaks,
+    mainPeaks,
+    massifOutline: mainPeaks.slice(0, 5).map((p) => p.outline).join(" "),
+    massifMeadow: meadow(480, 1280, 500, 20),
+    massifPines: pines(r, 46, [540, 1240], () => 506, [12, 120], [9, 16]),
+    hills,
+    midPines: pines(r, 80, [X0 + 40, X1 - 40], (x) => skyline(hills, x), [6, 46], [8, 14]),
     shorePines: pines(r, 60, [X0 + 20, X1 - 20], () => 640, [0, 12], [10, 18]),
     hillPines: pines(r, 34, [1300, X1 - 20], (x) => hillY(x), [10, 46], [9, 15]),
     beach: (() => {
@@ -626,12 +600,12 @@ function buildScene() {
       for (let x = X0; x <= X1; x += 40) d += ` Q${x + 20} ${n(651 + 3 * Math.sin(x * 0.013))} ${x + 40} 655`;
       return `${d} V${SHORE} Z`;
     })(),
-    midRims: rims(MID),
-    bank: puffs(r, X1 - X0, 34).map((p) => ({ ...p, cx: n(p.cx + (X0 + X1) / 2) })),
-    // Mist lies in separate banks along the foot of the far range
-    mist: ([[-380, 240], [110, 260], [520, 300], [905, 220], [1245, 330], [1560, 210], [1920, 300]] as const).flatMap(([cx, w]) =>
-      puffs(r, w, 15 + r() * 7).map((p) => ({ ...p, cx: n(p.cx + cx) })),
-    ),
+    island: {
+      top: "M1262 737 L1279 729 L1312 727 L1331 734 L1322 741 L1272 743 Z",
+      side: "M1262 737 L1272 743 L1322 741 L1331 734 L1329 739 L1320 746 L1274 748 Z",
+      trunk: "M1297 728 V716",
+      crown: { cx: 1297, cy: 711, r: 7 },
+    },
     trees: treeline(r, 650, 6, 14),
     treesFront: treeline(r, 656, 3, 7),
     palace: palace(),
@@ -643,7 +617,7 @@ function buildScene() {
     promenade: promenade(),
     stars,
     sparkles,
-    clouds,
+    facetClouds,
     shimmer,
     fireflies,
   };

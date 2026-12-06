@@ -3,7 +3,7 @@
   --cloud-hi: #ffffff;
   --cloud-lo: #c8ddf0;
   --hz-top: rgb(244 240 230 / 0);
-  --hz-low: rgb(222 241 251 / 0.95);
+  --hz-low: rgb(214 238 251 / 0.9);
   --bank-hi: #ffffff;
   --bank-lo: #e7eef4;
   --far: #9cb7d6;
@@ -16,26 +16,26 @@
   --trees-front: #438f60;
   --rock: #8ea2b1;
   --rock-lit: #b3c3ce;
-  --wall: #f8f6f0;
-  --wall-shade: #dde2e3;
-  --roof: #4c7eb0;
-  --glass: #93c1e3;
-  --ribs: #f7f9fb;
-  --door: #3e6187;
-  --window: #5a82a6;
+  --wall: #f1e3c0;
+  --wall-shade: #dfcc9f;
+  --roof: #34507e;
+  --glass: #38b8b6;
+  --ribs: #dff7f2;
+  --door: #2f4266;
+  --window: #25a6ac;
   --trim: #c9a043;
   --slit: #34506b;
   --iron: #3f556b;
   --hill: #7aa49a;
-  --zinc: #6c8db2;
-  --terrace: #86c88f;
+  --zinc: #2f4266;
+  --terrace: #7cc287;
   --quay: #d5cfbf;
   --ledge: rgb(40 90 60 / 0.22);
-  --city: #cfdae5;
-  --city-roof: #a3b8cc;
-  --lake-hi: #8ae3dc;
-  --lake-lo: #1c83c3;
-  --depth: #2789ca;
+  --city: #e3d9bd;
+  --city-roof: #5d7299;
+  --lake-hi: #6db4e1;
+  --lake-lo: #2e6eb3;
+  --depth: #2f70b4;
   --haze: rgb(255 255 255 / 0.6);
   --shimmer: rgb(255 255 255 / 0.9);
   --reflect: 0.38;
@@ -66,22 +66,45 @@
   --massif: #8aa4c4;
   --massif-lit: #c0d3e8;
   --crag: rgb(56 78 112 / 0.2);
-  --meadow: #7fc489;
+  --meadow: #7cc287;
   --pine: #2a7257;
   --pine-lit: #3d956f;
   --beach: #f1e3bc;
-  --shallow: #c6f6ec;
-  --beam: #ffffff;
-  --beam-mid: 0.4;
-  --beam-soft: 0.2;
+  --shallow: #aedcf3;
+  --beam: #5cc6ff;
+  --beam-mid: 0.55;
+  --beam-soft: 0.28;
   --bridge-water: #38c8ee;
   --rail-line: #5f7a94;
+  --fa0: #d8eefb;
+  --fa1: #bcdcf3;
+  --fa2: #a3cbeb;
+  --fa3: #8bb8e1;
+  --fa4: #78a7d6;
+  --m0: #dcf6fd;
+  --m1: #a9ddf5;
+  --m2: #76b6e7;
+  --m3: #4f91d1;
+  --m4: #3a73b8;
+  --peak-snow: #f5fcff;
+  --g0: #93d39d;
+  --g1: #74c084;
+  --g2: #57a36b;
+  --g3: #438a5a;
+  --g4: #357650;
+  --fog: #ffffff;
+  --fog-core: 0.5;
+  --cloud-light: #ffffff;
+  --cloud-shade: #d3e7f6;
+  --waterway: #3cbfae;
+  --parapet: #f3e8cb;
+  --trunk: #6b5236;
 }
 :global([data-theme="dark"]) .vars {
   --cloud-hi: #3d3b85;
   --cloud-lo: #18184a;
   --hz-top: rgb(42 33 98 / 0);
-  --hz-low: rgb(58 44 126 / 0.9);
+  --hz-low: rgb(40 90 150 / 0.8);
   --bank-hi: #3a3884;
   --bank-lo: #1f1e56;
   --far: #1c2052;
@@ -90,30 +113,30 @@
   --rim: rgb(165 160 255 / 0.55);
   --mid: #13213f;
   --mid-lit: #192b4f;
-  --trees: #0f1f36;
-  --trees-front: #0b182d;
+  --trees: #173d45;
+  --trees-front: #12333b;
   --rock: #171a43;
   --rock-lit: #20245a;
-  --wall: #232861;
-  --wall-shade: #1a1e4e;
-  --roof: #2c3277;
-  --glass: #273273;
-  --ribs: #5d67bd;
-  --door: #141738;
-  --window: #181c47;
+  --wall: #2b4069;
+  --wall-shade: #22365b;
+  --roof: #1e3660;
+  --glass: #1d4c6d;
+  --ribs: #4f86b8;
+  --door: #13213d;
+  --window: #17294b;
   --trim: #d3b06b;
   --slit: #9fe8ff;
   --iron: #0b0e29;
   --hill: #121640;
-  --zinc: #2a3071;
-  --terrace: #13233d;
+  --zinc: #182a4d;
+  --terrace: #214b51;
   --quay: #20245a;
   --ledge: rgb(150 160 255 / 0.18);
-  --city: #171b44;
-  --city-roof: #1e2254;
-  --lake-hi: #23266a;
-  --lake-lo: #0a0d2b;
-  --depth: #0c0f30;
+  --city: #203559;
+  --city-roof: #16294a;
+  --lake-hi: #1e4f86;
+  --lake-lo: #0a2550;
+  --depth: #0b2853;
   --haze: rgb(160 170 255 / 0.28);
   --shimmer: rgb(180 188 255 / 0.85);
   --reflect: 0.6;
@@ -143,16 +166,39 @@
   --massif: #1b2153;
   --massif-lit: #252c69;
   --crag: rgb(140 150 255 / 0.22);
-  --meadow: #14273f;
-  --pine: #0a192d;
-  --pine-lit: #10233b;
+  --meadow: #214b51;
+  --pine: #0c2a33;
+  --pine-lit: #123540;
   --beach: #2a2a55;
-  --shallow: rgb(110 130 240 / 0.4);
-  --beam: #8ff4ff;
-  --beam-mid: 0.75;
-  --beam-soft: 0.34;
+  --shallow: rgb(90 150 230 / 0.35);
+  --beam: #6fcfff;
+  --beam-mid: 0.85;
+  --beam-soft: 0.42;
   --bridge-water: #7ff0ff;
   --rail-line: #6f78d0;
+  --fa0: #3a69a3;
+  --fa1: #335e96;
+  --fa2: #2d5489;
+  --fa3: #274b7c;
+  --fa4: #22426f;
+  --m0: #7aa8de;
+  --m1: #5b8bc8;
+  --m2: #4674b2;
+  --m3: #36609b;
+  --m4: #2a4f86;
+  --peak-snow: #b7d2f2;
+  --g0: #2f6466;
+  --g1: #28575c;
+  --g2: #214b51;
+  --g3: #1b4046;
+  --g4: #16363c;
+  --fog: #7ea9dc;
+  --fog-core: 0.28;
+  --cloud-light: #4a77b3;
+  --cloud-shade: #345d96;
+  --waterway: #1f6f8a;
+  --parapet: #3a5585;
+  --trunk: #1c2433;
 }
 
 /* Colours change together when the theme flips */
@@ -187,8 +233,8 @@
   content: ""; position: absolute; inset: 0; transition: opacity 0.9s ease;
   background: radial-gradient(ellipse 46% 58% at 24% 42%, var(--tint) 0%, transparent 100%);
 }
-.veil::before { --tint: rgb(236 243 247 / 0.66); }
-.veil::after { --tint: rgb(7 10 30 / 0.5); opacity: 0; }
+.veil::before { --tint: rgb(236 245 252 / 0.72); }
+.veil::after { --tint: rgb(4 20 48 / 0.78); opacity: 0; }
 :global([data-theme="dark"]) .veil::before { opacity: 0; }
 :global([data-theme="dark"]) .veil::after { opacity: 1; }
 @media (max-width: 860px) {
@@ -239,7 +285,26 @@
 .cityLit { fill: #ffd27a; opacity: 0; }
 :global([data-theme="dark"]) .cityLit { opacity: 0.55; }
 
-/* The massif, meadows and pines */
+/* Faceted peaks: shade 0 is the sunlit face, 4 the deepest shadow */
+.far .f0 { fill: var(--fa0); } .far .f1 { fill: var(--fa1); } .far .f2 { fill: var(--fa2); } .far .f3 { fill: var(--fa3); } .far .f4 { fill: var(--fa4); }
+.main .f0 { fill: var(--m0); } .main .f1 { fill: var(--m1); } .main .f2 { fill: var(--m2); } .main .f3 { fill: var(--m3); } .main .f4 { fill: var(--m4); }
+.hill .f0 { fill: var(--g0); } .hill .f1 { fill: var(--g1); } .hill .f2 { fill: var(--g2); } .hill .f3 { fill: var(--g3); } .hill .f4 { fill: var(--g4); }
+.peakSnow { fill: var(--peak-snow); }
+.fogEdge { stop-color: var(--fog); stop-opacity: 0; }
+.fogCore { stop-color: var(--fog); stop-opacity: var(--fog-core); }
+.fog { opacity: 0.8; }
+.fogLow { opacity: 0.6; }
+.cloudLight { fill: var(--cloud-light); }
+.cloudShade { fill: var(--cloud-shade); }
+.islandSide { fill: var(--g3); }
+.islandShadow { fill: var(--depth); opacity: 0.5; }
+.trunk { fill: none; stroke: var(--trunk); stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
+.waterway { fill: var(--waterway); }
+.parapet { fill: none; stroke: var(--parapet); stroke-width: 3px; stroke-linejoin: round; }
+.parapetNear { fill: none; stroke: var(--parapet); stroke-width: 2px; stroke-linejoin: round; }
+.beamCore { mix-blend-mode: screen; opacity: 0.9; }
+
+/* Meadows and pines */
 .massif { fill: var(--massif); }
 .massifLit { fill: var(--massif-lit); }
 .crag { fill: none; stroke: var(--crag); stroke-width: 1px; vector-effect: non-scaling-stroke; }

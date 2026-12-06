@@ -14,12 +14,12 @@
   margin-top: -68px;
   min-height: clamp(708px, 100svh, 1068px);
   padding-top: calc(68px + var(--pad));
-  background: linear-gradient(180deg, #3f8fe2 0%, #6db4ec 26%, #a9d6f4 50%, #d8eefa 72%, #eef6f4 100%);
+  background: linear-gradient(180deg, #2c98e6 0%, #59b4ef 26%, #9fd4f5 52%, #d3edfa 76%, #e9f6fb 100%);
 }
 /* Night sky, faded in over the day sky */
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -3; pointer-events: none;
-  background: linear-gradient(180deg, #050920 0%, #0c1036 40%, #1a1850 68%, #2a2262 100%);
+  background: linear-gradient(180deg, #041631 0%, #0a2a58 40%, #154573 70%, #215888 100%);
   opacity: 0; transition: opacity 0.9s ease;
 }
 :global([data-theme="dark"]) .hero::before { opacity: 1; }

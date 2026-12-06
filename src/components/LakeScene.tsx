@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
-import { H, LAKE_END, SHORE, TOP, W, X0, X1, scene, type Block, type Cloud } from "@/lib/scene";
+import { H, LAKE_END, SHORE, TOP, W, X0, X1, scene, type Block, type FacetCloud, type Peak } from "@/lib/scene";
 import s from "./LakeScene.module.css";
 
 /*
@@ -22,13 +22,22 @@ const star = (x: number, y: number, r: number, waist = 0.2) => {
   return `M${x} ${y - r} L${x + k} ${y - k} L${x + r} ${y} L${x + k} ${y + k} L${x} ${y + r} L${x - k} ${y + k} L${x - r} ${y} L${x - k} ${y - k} Z`;
 };
 
-function CloudShape({ cloud }: { cloud: Cloud }) {
+/** One faceted peak: shades 0–4 from lit to deep shadow, then the snow cap. */
+function Facets({ peak, tone }: { peak: Peak; tone: "far" | "main" | "hill" }) {
+  return (
+    <g className={s[tone]}>
+      {peak.facets.map((d, i) => (d ? <path key={i} d={d} className={s[`f${i}`]} /> : null))}
+      {peak.snow && <path d={peak.snow} className={s.peakSnow} />}
+    </g>
+  );
+}
+
+function AngularCloud({ cloud }: { cloud: FacetCloud }) {
   return (
     <g transform={`translate(${cloud.x} ${cloud.y})`}>
       <g className={s.drift} style={vars({ "--drift": `${cloud.drift}px`, "--dur": `${cloud.dur}s` })}>
-        <g clipPath="url(#ls-flat)" fill="url(#ls-cloud)">
-          {cloud.puffs.map((p, i) => <circle key={i} cx={p.cx} cy={p.cy} r={p.r} />)}
-        </g>
+        <path d={cloud.light} className={s.cloudLight} />
+        <path d={cloud.shade} className={s.cloudShade} />
       </g>
     </g>
   );
@@ -38,15 +47,6 @@ function CloudShape({ cloud }: { cloud: Cloud }) {
 function Sky() {
   return (
     <svg className={`${s.vars} ${s.sky}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="ls-cloud" x1="0" y1="-58" x2="0" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" className={s.cloudHi} />
-          <stop offset="1" className={s.cloudLo} />
-        </linearGradient>
-        <clipPath id="ls-flat" clipPathUnits="userSpaceOnUse">
-          <rect x="-400" y="-300" width="800" height="300" />
-        </clipPath>
-      </defs>
       <g className={s.stars}>
         {scene.stars.map((st, i) => (
           <circle key={i} cx={st.x} cy={st.y} r={st.r} style={vars({ "--dur": `${st.dur}s`, "--delay": `${st.delay}s` })} />
@@ -58,7 +58,7 @@ function Sky() {
         ))}
       </g>
       <g className={s.clouds}>
-        {scene.clouds.map((c, i) => <CloudShape key={i} cloud={c} />)}
+        {scene.facetClouds.map((c, i) => <AngularCloud key={i} cloud={c} />)}
       </g>
     </svg>
   );
@@ -70,8 +70,10 @@ function Monument({ mirror }: { mirror: boolean }) {
   const { x, y, r } = m.sphere;
   return (
     <g>
-      <rect x={m.beam.x - 30} y={-500} width="60" height={m.beam.y + 500} fill="url(#ls-beam-soft)" className={s.beam} />
-      <rect x={m.beam.x - 8} y={-500} width="16" height={m.beam.y + 500} fill="url(#ls-beam)" className={`${s.beam} ${mirror ? "" : s.beamPulse}`} />
+      {/* A blade of blue light: wide and bright at the sphere, narrowing to a sharp point as it fades into the sky */}
+      <path d={`M${m.beam.x - 34} ${m.beam.y} L${m.beam.x} ${m.beam.y - 1150} L${m.beam.x + 34} ${m.beam.y} Z`} fill="url(#ls-beam-soft)" className={s.beam} />
+      <path d={`M${m.beam.x - 13} ${m.beam.y} L${m.beam.x} ${m.beam.y - 1150} L${m.beam.x + 13} ${m.beam.y} Z`} fill="url(#ls-beam)" className={`${s.beam} ${mirror ? "" : s.beamPulse}`} />
+      <path d={`M${m.beam.x - 3.5} ${m.beam.y} L${m.beam.x} ${m.beam.y - 1150} L${m.beam.x + 3.5} ${m.beam.y} Z`} fill="url(#ls-beam)" className={s.beamCore} />
       <path d={m.base} className={s.pedestal} />
       <path d={m.column} className={s.pedestal} />
       <path d={m.flutes} className={s.ledge} />
@@ -103,17 +105,11 @@ function Bridge({ moving }: { moving: boolean }) {
       <path d={b.piers} className={s.wall} />
       <path d={b.deck} className={s.wall} />
       <path d={b.deck} className={s.deckShade} />
-      <path d={b.band} className={s.wall} />
+      {/* The top of the bridge is a waterway: teal water between cream parapets */}
+      <path d={b.band} className={s.waterway} />
       <path d={b.channel} className={s.bridgeWater} />
-      <path d={b.posts} className={s.railPosts} />
-      <path d={b.rail} className={s.railLine} />
-      {b.lamps.map((l) => (
-        <g key={l.x}>
-          <circle cx={l.x} cy={l.y - l.h} r={l.h * 0.9} fill="url(#ls-halo)" className={s.halo} />
-          <path d={`M${l.x} ${l.y} V${l.y - l.h}`} className={s.railLine} />
-          <circle cx={l.x} cy={l.y - l.h} r={Math.max(1.2, l.h * 0.16)} className={s.globe} />
-        </g>
-      ))}
+      <path d={b.rail} className={s.parapet} />
+      <path d={b.channel} className={s.parapetNear} />
       {moving ? (
         <g>
           {tram}
@@ -238,10 +234,19 @@ function Lake({ moving }: { moving: boolean }) {
         ))}
       </g>
 
+      {/* A small island with one tree, and its reflection */}
+      <g>
+        <ellipse cx="1297" cy="752" rx="30" ry="4" className={s.islandShadow} />
+        <path d={scene.island.side} className={s.islandSide} />
+        <path d={scene.island.top} className={s.meadow} />
+        <path d={scene.island.trunk} className={s.trunk} />
+        <circle {...scene.island.crown} className={s.pine} />
+        <circle cx={scene.island.crown.cx - 2} cy={scene.island.crown.cy - 2} r="4" className={s.pineLit} />
+      </g>
       <Bridge moving={moving} />
 
       {/* A sailboat at anchor and the ferry crossing */}
-      <g transform="translate(1452 714)">
+      <g transform="translate(1500 770)">
         <g className={s.bob}>
           <path d="M1.5 -31 V-3 H17 Z M-1.5 -27 V-3 H-12 Z" className={s.sail} />
           <path d="M0 0 V-32" className={s.iron} />
@@ -452,10 +457,6 @@ export function LakeScene() {
             <stop offset="0" className={s.hzTop} />
             <stop offset="1" className={s.hzLow} />
           </linearGradient>
-          <linearGradient id="ls-bank" x1="0" y1="-48" x2="0" y2="0" gradientUnits="userSpaceOnUse">
-            <stop offset="0" className={s.bankHi} />
-            <stop offset="1" className={s.bankLo} />
-          </linearGradient>
           <linearGradient id="ls-lake" x1="0" y1={SHORE} x2="0" y2={LAKE_END} gradientUnits="userSpaceOnUse">
             <stop offset="0" className={s.lakeHi} />
             <stop offset="1" className={s.lakeLo} />
@@ -483,17 +484,21 @@ export function LakeScene() {
             <stop offset="1" stopColor="#67e8f9" stopOpacity="0" />
           </radialGradient>
           <clipPath id="ls-massif">
-            <path d={scene.massif} />
+            <path d={scene.massifOutline} />
           </clipPath>
-          <linearGradient id="ls-beam" x1="0" y1="-500" x2="0" y2="512" gradientUnits="userSpaceOnUse">
+          <linearGradient id="ls-fog" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" className={s.fogEdge} />
+            <stop offset="0.55" className={s.fogCore} />
+            <stop offset="1" className={s.fogEdge} />
+          </linearGradient>
+          <linearGradient id="ls-beam" x1="0" y1="-640" x2="0" y2="512" gradientUnits="userSpaceOnUse">
             <stop offset="0" className={s.beamTop} />
             <stop offset="0.75" className={s.beamMid} />
             <stop offset="1" className={s.beamLow} />
           </linearGradient>
-          <linearGradient id="ls-beam-soft" x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id="ls-beam-soft" x1="0" y1="-640" x2="0" y2="512" gradientUnits="userSpaceOnUse">
             <stop offset="0" className={s.beamEdge} />
-            <stop offset="0.5" className={s.beamSoft} />
-            <stop offset="1" className={s.beamEdge} />
+            <stop offset="1" className={s.beamSoft} />
           </linearGradient>
           <radialGradient id="ls-orb-glow">
             <stop offset="0" stopColor="#bff8ff" stopOpacity="0.9" />
@@ -510,41 +515,30 @@ export function LakeScene() {
 
         <rect x={X0} y={TOP} width={X1 - X0} height={SHORE - TOP} fill="url(#ls-horizon)" />
 
-        {/* Far range, with a cloud bank in its valleys */}
+        {/* Far range: hazy faceted peaks */}
         <g className={s.layer} style={vars({ "--depth": "-3px" })}>
-          <g transform="translate(0 478)" fill="url(#ls-bank)" className={s.bank}>
-            {scene.bank.map((c, i) => <circle key={i} cx={c.cx} cy={c.cy} r={c.r} />)}
-          </g>
-          <path d={scene.far} className={s.far} />
-          <path d={scene.farLit} className={s.farLit} />
-          <path d={scene.snow} className={s.snow} />
-          <path d={scene.farRims} className={s.rim} />
+          {scene.farPeaks.map((pk, i) => <Facets key={i} peak={pk} tone="far" />)}
         </g>
+        <rect x={X0} y="470" width={X1 - X0} height="150" fill="url(#ls-fog)" className={s.fog} />
 
-        {/* The great massif: rock, snow, gullies, then meadows and pines on its lower slopes */}
+        {/* The great massif and the ridge behind the town, with meadows and pines on the massif's lower slopes */}
         <g className={s.layer} style={vars({ "--depth": "-4px" })}>
-          <path d={scene.massif} className={s.massif} />
-          <path d={scene.massifLit} className={s.massifLit} />
-          <path d={scene.massifSnow} className={s.snow} />
-          <path d={scene.massifCrags} className={s.crag} />
+          {scene.mainPeaks.map((pk, i) => <Facets key={i} peak={pk} tone="main" />)}
           <g clipPath="url(#ls-massif)">
             <path d={scene.massifMeadow} className={s.meadow} />
             <path d={scene.massifPines.dark} className={s.pine} />
             <path d={scene.massifPines.lit} className={s.pineLit} />
           </g>
         </g>
+        <rect x={X0} y="540" width={X1 - X0} height="110" fill="url(#ls-fog)" className={s.fog} />
 
-        {/* Mist, then the nearer range */}
+        {/* Green foothills */}
         <g className={s.layer} style={vars({ "--depth": "-5px" })}>
-          <g transform="translate(0 560)" fill="url(#ls-bank)" className={s.mist}>
-            {scene.mist.map((c, i) => <circle key={i} cx={c.cx} cy={c.cy} r={c.r} />)}
-          </g>
-          <path d={scene.mid} className={s.mid} />
-          <path d={scene.midLit} className={s.midLit} />
-          <path d={scene.midRims} className={s.rim} />
+          {scene.hills.map((pk, i) => <Facets key={i} peak={pk} tone="hill" />)}
           <path d={scene.midPines.dark} className={s.pine} />
           <path d={scene.midPines.lit} className={s.pineLit} />
         </g>
+        <rect x={X0} y="600" width={X1 - X0} height="64" fill="url(#ls-fog)" className={s.fogLow} />
 
         <g className={s.layer} style={vars({ "--depth": "-8px" })}>
           <Shore />
