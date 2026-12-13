@@ -152,15 +152,20 @@
   .aura { animation: breathe 6s ease-in-out infinite alternate; }
   .spin { animation: spin 60s linear infinite; }
   .spin.slow { animation-duration: 110s; }
-  /* Ousia's water turns the other way: counter-clockwise */
-  .form.ou .spin { animation-direction: reverse; }
+  /* Ousia's water turns the other way, counter-clockwise, and faster, so the motion reads at a glance */
+  .form.ou .spin { animation-direction: reverse; animation-duration: 36s; }
+  .form.ou .spin.slow { animation-duration: 72s; }
   .twinkle { animation: star 5s ease-in-out infinite alternate; }
   .turn { animation: star-turn 9s ease-in-out infinite alternate; }
   .ripple { animation: ripple 4.2s cubic-bezier(0.25, 0.6, 0.4, 1) infinite; }
   .ripple + .ripple { animation-delay: -2.1s; }
-  .orbitA { animation: spin 46s linear infinite; }
+  /* Sparkles circle with the water: all counter-clockwise in Ousia, mixed in Pneuma. A switch flips
+     orbits A and C mid-turn, which moves their sparkles, so the burst brings them back from hidden. */
+  .orbitA { animation: spin 46s linear infinite reverse; }
   .orbitB { animation: spin 70s linear infinite reverse; }
-  .orbitC { animation: spin 96s linear infinite; }
+  .orbitC { animation: spin 96s linear infinite reverse; }
+  :global([data-theme="light"]) .orbitA,
+  :global([data-theme="light"]) .orbitC { animation-direction: normal; }
   .spark { animation: twinkle var(--period) ease-in-out var(--delay) infinite; }
   :global(html[data-switching]) .flash { animation: flash 800ms ease-out; }
   :global(html[data-switching]) .shock i { animation: shock 1000ms var(--ease) 120ms; }
@@ -215,7 +220,7 @@
   100% { opacity: 0; scale: 1.9; }
 }
 @keyframes burst {
-  0% { scale: 1; }
-  35% { scale: 1.2; }
-  100% { scale: 1; }
+  0% { scale: 1; opacity: 0; }
+  35% { scale: 1.2; opacity: 1; }
+  100% { scale: 1; opacity: 1; }
 }

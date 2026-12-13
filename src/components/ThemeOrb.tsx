@@ -9,11 +9,11 @@ import s from "./ThemeOrb.module.css";
 /*
  * The theme switch in the hero: one energy orb. Pneuma is a swirl of gold light
  * round a white star, turning clockwise; Ousia a ring of water, crystals and
- * violet glow round a glass marble, turning counter-clockwise while the marble
- * stays still and sends out ripples. Each swirl turns in two layers at
- * different speeds, sparkles orbit and twinkle, the aura breathes, and the
- * whole orb drifts as if in calm water. Hovering spins it up; the layers shift
- * with the pointer at different depths.
+ * violet glow round a glass marble, turning counter-clockwise (its sparkles
+ * too) while the marble stays still and sends out ripples. Each swirl turns
+ * in two layers at different speeds, sparkles orbit and twinkle, the aura
+ * breathes, and the whole orb drifts as if in calm water. Hovering spins it
+ * up; the layers shift with the pointer at different depths.
  *
  * Clicking it, like the pill in the nav, morphs one into the other: the old
  * form collapses into the core while the vortex whirls on, a flash and a
