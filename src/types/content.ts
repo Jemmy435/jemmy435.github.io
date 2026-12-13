@@ -242,7 +242,11 @@ export interface ResolvedOrb {
   ousiaCore: string;
   /** Where the ring's water may jiggle (white) and where it must stay solid (black: crystals, the marble's edge) */
   ousiaFlow: string;
+  /** Pneuma's wisps of light (turn clockwise), their haze, the gold sphere (still) and where the light may sway */
   pneuma: string;
+  pneumaHaze: string;
+  pneumaCore: string;
+  pneumaFlow: string;
 }
 export interface ResolvedHeroArt {
   backdrop: ResolvedPair & { focus: string };

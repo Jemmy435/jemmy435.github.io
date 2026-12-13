@@ -4,15 +4,16 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { setTheme, useTheme } from "@/lib/theme";
 import { site } from "@/content/site";
 import type { ResolvedOrb } from "@/types/content";
-import { OusiaWater } from "./OusiaWater";
+import { FlowingRing } from "./FlowingRing";
 import s from "./ThemeOrb.module.css";
 
 /*
- * The theme switch in the hero: one energy orb. Pneuma is a swirl of gold light
- * round a white star, turning clockwise; Ousia a ring of water, crystals and
- * violet glow round a glass marble, turning counter-clockwise (its sparkles
- * too) while the marble stays still and sends out ripples, and the water
- * jiggles like water in zero gravity (OusiaWater). Each swirl turns
+ * The theme switch in the hero: one energy orb. Pneuma is a glowing gold sphere
+ * with needles of light flickering out of it, in wisps of gold and teal light
+ * that circle clockwise and sway; Ousia a ring of water, crystals and violet
+ * glow round a glass marble, turning counter-clockwise (its sparkles too)
+ * while the marble stays still and sends out ripples, and the water jiggles
+ * like water in zero gravity (FlowingRing). Each swirl turns
  * in two layers at different speeds, sparkles orbit and twinkle, the aura
  * breathes, and the whole orb drifts as if in calm water. Hovering spins it
  * up; the layers shift with the pointer at different depths.
@@ -33,25 +34,51 @@ const SPARKS: [number, number, number, number][] = [
 /** Three orbits that turn at different speeds and directions */
 const ORBIT = [s.orbitA, s.orbitB, s.orbitC];
 
-function Star() {
+const sparkStar = "M0 -10 Q0.8 -0.8 10 0 Q0.8 0.8 0 10 Q-0.8 0.8 -10 0 Q-0.8 -0.8 0 -10 Z";
+
+/*
+ * Pneuma's needles of light and the glints beside its sphere, where the concept
+ * has them (scripts/cut-pneuma.py prints these), in sphere radii from its
+ * centre: needles from the inner end to the outer end, with their half-width;
+ * glints as centre and radius; and the crossed pair above, as centre and reach.
+ */
+const NEEDLES: [number, number, number, number, number][] = [
+  [-0.71, -0.702, -1.204, -1.128, 0.042], [-0.794, -0.735, -0.827, -1.112, 0.033], [-0.961, -0.317, -1.438, -0.4, 0.042],
+  [-0.242, -1.028, -0.3, -1.363, 0.033], [0.06, -0.986, 0.026, -1.338, 0.033], [0.863, -0.534, 1.114, -0.71, 0.033],
+  [0.905, -0.384, 1.349, -0.568, 0.042], [1.156, 0.32, 1.315, 0.361, 0.033],
+];
+const GLINTS: [number, number, number][] = [[-0.97, -0.618, 0.126], [0.955, -0.969, 0.167]];
+const CROSS: [number, number, number] = [-0.325, -1.463, 0.251];
+/** The sphere's radius as a share of the core box: it is 23.34% of the orb, in a 26% box */
+const SR = 44.88;
+
+/** A needle of light along the box: sides curving in to sharp points, in a golden halo
+ *  (viewBox units: length 0-100, half-width 1 = the needle as traced, glow included) */
+const needle = (w: number) =>
+  `M0 0 C35 ${-w / 4} 42 ${-w} 50 ${-w} C58 ${-w} 65 ${-w / 4} 100 0 C65 ${w / 4} 58 ${w} 50 ${w} C42 ${w} 35 ${w / 4} 0 0 Z`;
+function Spindle() {
   return (
-    <svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">
-      <defs>
-        <radialGradient id="orb-star-glow">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.3" stopColor="#fff6d6" stopOpacity="0.92" />
-          <stop offset="0.62" stopColor="#ffd76a" stopOpacity="0.38" />
-          <stop offset="1" stopColor="#ffc14a" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle r="48" fill="url(#orb-star-glow)" />
-      <path d="M0 -33 Q2.2 -2.2 33 0 Q2.2 2.2 0 33 Q-2.2 2.2 -33 0 Q-2.2 -2.2 0 -33 Z" fill="#ffffff" />
-      <path d="M0 -15 Q1 -1 15 0 Q1 1 0 15 Q-1 1 -15 0 Q-1 -1 0 -15 Z" fill="#ffffff" opacity="0.85" transform="rotate(45)" />
+    <svg viewBox="0 -4 100 8" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d={needle(3.4)} className={s.haloOuter} />
+      <path d={needle(1.8)} className={s.haloInner} />
+      <path d={needle(0.62)} className={s.needleCore} />
     </svg>
   );
 }
 
-const sparkStar = "M0 -10 Q0.8 -0.8 10 0 Q0.8 0.8 0 10 Q-0.8 0.8 -10 0 Q-0.8 -0.8 0 -10 Z";
+type Needle = { x: number; y: number; len: number; deg: number; hw: number; cross?: boolean };
+const pct = (v: number) => `${v.toFixed(2)}%`;
+const RAYS: Needle[] = [
+  ...NEEDLES.map(([x0, y0, x1, y1, hw]) => ({
+    x: x0, y: y0, len: Math.hypot(x1 - x0, y1 - y0), deg: (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI, hw,
+  })),
+  // the crossed pair: two needles through one point, flickering from the middle
+  ...[62, 118].map((deg) => {
+    const [cx, cy, reach] = CROSS;
+    const a = (deg * Math.PI) / 180;
+    return { x: cx - Math.cos(a) * reach, y: cy - Math.sin(a) * reach, len: 2 * reach, deg, hw: 0.03, cross: true };
+  }),
+];
 
 export function ThemeOrb({ art, className = "" }: { art: ResolvedOrb; className?: string }) {
   const ousia = useTheme() !== "light";
@@ -141,14 +168,13 @@ export function ThemeOrb({ art, className = "" }: { art: ResolvedOrb; className?
                     <span key={k} className={`${s.form} ${s[k]}`}>
                       <span className={`${s.spin} ${s.slow}`}>
                         {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
-                        <img src={k === "ou" ? art.ousiaHaze : art.pneuma} alt="" className={s.echo} decoding="async" />
+                        <img src={k === "ou" ? art.ousiaHaze : art.pneumaHaze} alt="" className={s.echo} decoding="async" />
                       </span>
                       <span className={s.spin}>
                         {k === "ou" ? (
-                          <OusiaWater src={art.ousia} flow={art.ousiaFlow} className={s.tex} />
+                          <FlowingRing src={art.ousia} flow={art.ousiaFlow} theme="dark" className={s.tex} />
                         ) : (
-                          /* eslint-disable-next-line @next/next/no-img-element -- static export */
-                          <img src={art.pneuma} alt="" className={s.tex} decoding="async" />
+                          <FlowingRing src={art.pneuma} flow={art.pneumaFlow} theme="light" calm={0.5} className={s.tex} />
                         )}
                       </span>
                     </span>
@@ -163,11 +189,45 @@ export function ThemeOrb({ art, className = "" }: { art: ResolvedOrb; className?
                   <i className={s.ripple} />
                 </span>
                 <span className={`${s.core} ${s.pn}`}>
-                  <span className={s.twinkle}>
-                    <span className={s.turn}>
-                      <Star />
-                    </span>
-                  </span>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
+                  <img src={art.pneumaCore} alt="" className={s.sphere} decoding="async" />
+                  {/* Each needle and glint is its own HTML box, so its flicker stays on the compositor */}
+                  {RAYS.map((r, i) => (
+                    <i
+                      key={`n${i}`}
+                      className={r.cross ? `${s.ray} ${s.cross}` : s.ray}
+                      style={
+                        {
+                          left: pct(50 + r.x * SR), top: pct(50 + r.y * SR), width: pct(r.len * SR), height: pct(r.hw * 8 * SR),
+                          // centred on its line by margin, before it turns (a % margin is of the box's width: it is square)
+                          marginTop: pct(-r.hw * 4 * SR),
+                          rotate: `${r.deg.toFixed(1)}deg`, "--period": `${(2.3 + ((i * 0.37) % 1.4)).toFixed(2)}s`,
+                          "--delay": `${-((i * 0.83) % 2.3).toFixed(2)}s`,
+                        } as CSSProperties
+                      }
+                    >
+                      <b>
+                        <Spindle />
+                      </b>
+                    </i>
+                  ))}
+                  {GLINTS.map(([x, y, rad], i) => (
+                    <i
+                      key={`g${i}`}
+                      className={s.glint}
+                      style={
+                        {
+                          left: pct(50 + (x - rad) * SR), top: pct(50 + (y - rad) * SR), width: pct(2 * rad * SR), height: pct(2 * rad * SR),
+                          "--period": `${(2.9 + i * 0.8).toFixed(1)}s`, "--delay": `${-(i * 1.3).toFixed(1)}s`,
+                        } as CSSProperties
+                      }
+                    >
+                      <svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false">
+                        <circle r="12" fill="url(#orb-glint-glow)" />
+                        <path d={sparkStar} className={s.needleCore} />
+                      </svg>
+                    </i>
+                  ))}
                 </span>
               </span>
               <i className={s.flash} aria-hidden="true" />
@@ -185,6 +245,11 @@ export function ThemeOrb({ art, className = "" }: { art: ResolvedOrb; className?
                     <stop offset="0" stopColor="currentColor" stopOpacity="0.55" />
                     <stop offset="0.45" stopColor="currentColor" stopOpacity="0.16" />
                     <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+                  </radialGradient>
+                  <radialGradient id="orb-glint-glow">
+                    <stop offset="0" stopColor="#f2bf4a" stopOpacity="0.7" />
+                    <stop offset="0.4" stopColor="#f2c55a" stopOpacity="0.28" />
+                    <stop offset="1" stopColor="#f5d27a" stopOpacity="0" />
                   </radialGradient>
                 </defs>
               </svg>

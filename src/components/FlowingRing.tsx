@@ -5,16 +5,31 @@ import { createWater, type Water } from "@/lib/water";
 import s from "./ThemeOrb.module.css";
 
 /*
- * Ousia's ring of water, made to jiggle like water in zero gravity (see lib/water.ts).
- * The picture is rendered as a plain <img> first (and stays that way without
- * WebGL, or with reduced motion); once the canvas has drawn, it takes over.
- * The canvas turns with the ring's CSS spin, so the shader only moves the water.
+ * One theme's ring in the hero orb, made to move like a fluid (see lib/water.ts):
+ * Ousia's water jiggles as in zero gravity, Pneuma's wisps of light sway more
+ * gently (`calm`). The picture is rendered as a plain <img> first (and stays
+ * that way without WebGL, or with reduced motion); once the canvas has drawn,
+ * it takes over. The canvas turns with the ring's CSS spin, so the shader only
+ * moves the fluid.
  *
- * The loop runs only while it can be seen: on screen, in Ousia (plus a moment
- * after switching away, while the ring collapses), with the tab in front. The
- * water churns harder while the orb is hovered, and sloshes when Ousia arrives.
+ * The loop runs only while it can be seen: on screen, in its own theme (plus a
+ * moment after switching away, while the ring collapses), with the tab in
+ * front. It churns harder while the orb is hovered, and sloshes when its theme
+ * arrives.
  */
-export function OusiaWater({ src, flow, className }: { src: string; flow: string; className?: string }) {
+export function FlowingRing({
+  src,
+  flow,
+  theme,
+  calm = 1,
+  className,
+}: {
+  src: string;
+  flow: string;
+  theme: "dark" | "light";
+  calm?: number;
+  className?: string;
+}) {
   const wrap = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -36,8 +51,8 @@ export function OusiaWater({ src, flow, className }: { src: string; flow: string
     const html = document.documentElement;
     const coarse = matchMedia("(pointer: coarse)").matches;
 
-    const ousia = () => html.dataset.theme !== "light";
-    const wanted = () => onScreen && (ousia() || performance.now() < lingerUntil);
+    const mine = () => (html.dataset.theme === "light") === (theme === "light");
+    const wanted = () => onScreen && (mine() || performance.now() < lingerUntil);
 
     const frame = (now: number) => {
       raf = 0;
@@ -48,13 +63,13 @@ export function OusiaWater({ src, flow, className }: { src: string; flow: string
         const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
         last = now;
         const switching = html.hasAttribute("data-switching");
-        if (switching && !wasSwitching && ousia()) slosh = 1.4;
+        if (switching && !wasSwitching && mine()) slosh = 1.4;
         wasSwitching = switching;
         const goal = el.closest("[data-hot]") ? 1.6 : 1;
         energy += (goal - energy) * Math.min(1, dt * 3);
         slosh *= Math.exp(-dt / 0.5);
         t += dt;
-        water.draw(t, energy + slosh);
+        water.draw(t, (energy + slosh) * calm);
         if (!el.hasAttribute("data-live")) el.setAttribute("data-live", "");
       }
       raf = requestAnimationFrame(frame);
@@ -82,7 +97,7 @@ export function OusiaWater({ src, flow, className }: { src: string; flow: string
       wake();
     });
     const themeWatch = new MutationObserver(() => {
-      if (!ousia()) lingerUntil = performance.now() + 1200;
+      if (!mine()) lingerUntil = performance.now() + 1200;
       wake();
     });
     const ro = new ResizeObserver(() => water?.resize());
@@ -119,10 +134,10 @@ export function OusiaWater({ src, flow, className }: { src: string; flow: string
       canvas.removeEventListener("webglcontextlost", lost);
       water?.dispose();
     };
-  }, [src, flow]);
+  }, [src, flow, theme, calm]);
 
   return (
-    <span ref={wrap} className={s.water}>
+    <span ref={wrap} className={s.flow}>
       {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
       <img src={src} alt="" className={className} decoding="async" />
       <canvas className={className} aria-hidden="true" />

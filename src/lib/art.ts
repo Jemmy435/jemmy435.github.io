@@ -23,7 +23,7 @@ function find(name?: string): string | null {
   return `${BASE}/art/${encodeURIComponent(path.basename(full))}?v=${v}`;
 }
 
-/** A texture that ships with the site (public/orb/: Pneuma from scripts/make-orbs.py, Ousia from scripts/cut-ousia.py). */
+/** A texture that ships with the site (public/orb/, cut from concept art by scripts/cut-ousia.py and cut-pneuma.py). */
 function builtin(file: string): string {
   const full = path.join(process.cwd(), "public", "orb", file);
   const v = createHash("sha1").update(fs.readFileSync(full)).digest("hex").slice(0, 8);
@@ -42,6 +42,9 @@ export function resolveHeroArt(): ResolvedHeroArt {
       ousiaCore: builtin("ousia-core.webp"),
       ousiaFlow: builtin("ousia-flow.webp"),
       pneuma: find(vortex.pneuma) ?? builtin("pneuma.webp"),
+      pneumaHaze: builtin("pneuma-haze.webp"),
+      pneumaCore: builtin("pneuma-core.webp"),
+      pneumaFlow: builtin("pneuma-flow.webp"),
     },
   };
 }
