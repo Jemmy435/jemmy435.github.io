@@ -40,6 +40,7 @@ export function resolveHeroArt(): ResolvedHeroArt {
       ousia: find(vortex.ousia) ?? builtin("ousia.webp"),
       ousiaHaze: builtin("ousia-haze.webp"),
       ousiaCore: builtin("ousia-core.webp"),
+      ousiaFlow: builtin("ousia-flow.webp"),
       pneuma: find(vortex.pneuma) ?? builtin("pneuma.webp"),
     },
   };

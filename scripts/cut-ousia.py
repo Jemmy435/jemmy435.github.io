@@ -12,6 +12,10 @@ marble stays still, so the two are cut apart:
                    without a seam and the hole never shows during the morph.
   ousia-haze.webp  a soft blur of the ring, for the slower layer behind it.
   ousia-core.webp  the marble on its own, cut on its glass edge.
+  ousia-flow.webp  where the water may move (white) and where it must not
+                   (black): the crystals, padded, and the marble's edge. The
+                   hero's water shader (OusiaWater.tsx) wobbles the ring by
+                   this much, so the water jiggles and the crystals stay solid.
 
 The marble is found by fitting a circle to its glass edge (the sharp fall in
 brightness just outside the bright rim line). Needs numpy, scipy, opencv and Pillow.
@@ -28,6 +32,23 @@ SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else sys.exit(__doc__)
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).resolve().parent.parent / "public" / "orb"
 S = 1024  # size of the ring texture
 HAZE = 256  # size of the blurred copy
+FLOW = 256  # size of the water map
+
+# Crystals that touch the solid middle of the art, where transparency can't tell them from the water.
+# Traced by hand on the re-centred ring (x, y in pixels of the 1024px texture); the free-floating
+# crystals are found automatically, as solid islands in the see-through haze.
+CRYSTALS = [
+    [(543, 290), (552, 285), (605, 286), (670, 296), (735, 304), (775, 311), (793, 322), (806, 345), (809, 364),
+     (790, 370), (757, 368), (742, 340), (720, 330), (672, 326), (640, 322), (600, 321), (570, 323), (546, 320)],
+    [(626, 334), (636, 324), (660, 330), (671, 345), (664, 357), (640, 357), (628, 349)],
+    [(680, 354), (690, 343), (708, 346), (722, 358), (726, 372), (712, 377), (690, 373), (681, 365)],
+    [(752, 386), (765, 375), (782, 371), (805, 384), (822, 402), (832, 420), (827, 436), (800, 441), (775, 430), (758, 412)],
+    [(213, 362), (232, 364), (254, 388), (270, 414), (270, 454), (289, 508), (293, 560), (272, 562), (245, 536),
+     (214, 496), (195, 446), (196, 390)],
+    [(600, 756), (607, 782), (592, 812), (585, 832), (573, 843), (540, 858), (528, 845), (526, 800), (542, 780),
+     (570, 770), (584, 764)],
+]
+PAD = 18  # px kept still round each crystal: more than the shader's largest push, so no crystal edge is smeared
 
 
 def smooth(a, b, x):
@@ -135,6 +156,25 @@ def main():
     small = cv2.resize(ring.astype(np.float32), (HAZE, HAZE), interpolation=cv2.INTER_AREA)
     haze = cv2.GaussianBlur(small, (0, 0), HAZE / 20)
     save(unpremul(haze.astype(np.float64)), "ousia-haze")
+
+    # Where the water may move: everywhere but the crystals (padded) and a band round the marble's edge
+    solid = (ring[..., 3] > 0.97 * 255).astype(np.uint8)
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(solid, connectivity=8)
+    middle = lab[S // 2, S // 2]
+    still = np.zeros((S, S), np.uint8)
+    for i in range(1, n):
+        if i != middle and stats[i, cv2.CC_STAT_AREA] >= 40:
+            still[lab == i] = 1
+    for poly in CRYSTALS:
+        cv2.fillPoly(still, [np.int32(poly)], 1)
+    still = cv2.dilate(still, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * PAD + 1, 2 * PAD + 1)))
+    still = cv2.GaussianBlur(still.astype(np.float32), (0, 0), PAD / 2.5)
+    flow = (1 - np.clip(still * 1.6, 0, 1)) * smooth(R + 14, R + 46, r)
+    small = cv2.resize(flow.astype(np.float32), (FLOW, FLOW), interpolation=cv2.INTER_AREA)
+    img = Image.fromarray(np.clip(small * 255 + 0.5, 0, 255).astype(np.uint8), "L")
+    img.save(OUT / "ousia-flow.webp", "WEBP", lossless=True)
+    print(f"ousia-flow.webp: {FLOW}px, {(OUT / 'ousia-flow.webp').stat().st_size // 1024} KB, "
+          f"{int((small > 0.5).mean() * 100)}% of the square free to move")
     print(f"marble at {2 * R / S:.4f} of the ring's width; core image {2 * half}px")
 
 

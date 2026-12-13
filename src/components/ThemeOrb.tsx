@@ -4,13 +4,15 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { setTheme, useTheme } from "@/lib/theme";
 import { site } from "@/content/site";
 import type { ResolvedOrb } from "@/types/content";
+import { OusiaWater } from "./OusiaWater";
 import s from "./ThemeOrb.module.css";
 
 /*
  * The theme switch in the hero: one energy orb. Pneuma is a swirl of gold light
  * round a white star, turning clockwise; Ousia a ring of water, crystals and
  * violet glow round a glass marble, turning counter-clockwise (its sparkles
- * too) while the marble stays still and sends out ripples. Each swirl turns
+ * too) while the marble stays still and sends out ripples, and the water
+ * jiggles like water in zero gravity (OusiaWater). Each swirl turns
  * in two layers at different speeds, sparkles orbit and twinkle, the aura
  * breathes, and the whole orb drifts as if in calm water. Hovering spins it
  * up; the layers shift with the pointer at different depths.
@@ -142,8 +144,12 @@ export function ThemeOrb({ art, className = "" }: { art: ResolvedOrb; className?
                         <img src={k === "ou" ? art.ousiaHaze : art.pneuma} alt="" className={s.echo} decoding="async" />
                       </span>
                       <span className={s.spin}>
-                        {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
-                        <img src={k === "ou" ? art.ousia : art.pneuma} alt="" className={s.tex} decoding="async" />
+                        {k === "ou" ? (
+                          <OusiaWater src={art.ousia} flow={art.ousiaFlow} className={s.tex} />
+                        ) : (
+                          /* eslint-disable-next-line @next/next/no-img-element -- static export */
+                          <img src={art.pneuma} alt="" className={s.tex} decoding="async" />
+                        )}
                       </span>
                     </span>
                   ))}

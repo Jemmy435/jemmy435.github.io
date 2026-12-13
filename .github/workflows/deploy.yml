@@ -73,3 +73,12 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@v5
+
+      # The branch deployment is live for a few seconds before this one, and GitHub's CDN
+      # can keep its README page for minutes after. Deploying the same site again once ours
+      # is live clears that. With the source set to "GitHub Actions" it is just a redeploy.
+      - name: Let the cache settle
+        run: sleep 40
+      - name: Deploy again to clear a cached README
+        continue-on-error: true
+        uses: actions/deploy-pages@v5

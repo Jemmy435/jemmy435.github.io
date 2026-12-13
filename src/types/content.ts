@@ -240,6 +240,8 @@ export interface ResolvedOrb {
   ousia: string;
   ousiaHaze: string;
   ousiaCore: string;
+  /** Where the ring's water may jiggle (white) and where it must stay solid (black: crystals, the marble's edge) */
+  ousiaFlow: string;
   pneuma: string;
 }
 export interface ResolvedHeroArt {
