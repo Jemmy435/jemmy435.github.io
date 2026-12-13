@@ -64,7 +64,7 @@ src/
 ## Deploy
 
 1. Push to a repo named `<your-username>.github.io` (or any repo name).
-2. Repo **Settings → Pages → Build and deployment → Source: GitHub Actions**. Left on "Deploy from a branch", GitHub also runs its own "pages build and deployment" on every push, which publishes the raw repository instead of the built site; the deploy job waits for that run to finish so the built site still lands last, but switching the source removes the race.
+2. Repo **Settings → Pages → Build and deployment → Source: GitHub Actions**. Left on "Deploy from a branch", GitHub also runs its own "pages build and deployment" on every push, which publishes the repository as it stands a few seconds before the built site. The deploy job waits for it so the built site always lands last, but GitHub's CDN can keep the branch copy of `/` for about ten minutes. That copy is the repository's own `index.html` (not part of the site), which fetches the built site past the cache (`/?r=…`, tidied away by `ThemeScript`). With the source on GitHub Actions none of this happens.
 3. Push to `main`. `.github/workflows/deploy.yml` type-checks, lints, builds and deploys. It sets the base path for project repos automatically.
 
 ## Theme

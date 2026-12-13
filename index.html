@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jemmy</title>
+<script>
+/*
+ * Not part of the site (the site is built from src/ into out/).
+ *
+ * While Settings > Pages > Source is "Deploy from a branch", GitHub also publishes
+ * this repository as it stands on every push, a few seconds before the built site
+ * (.github/workflows/deploy.yml) replaces it, and its CDN can keep that copy of "/"
+ * for about ten minutes. Without this file, that copy is the README. With it, it is
+ * this page, which asks again for the site past the cache, and retries until the
+ * built site is live. With the source set to "GitHub Actions" it is never served.
+ */
+(function () {
+  var light = false;
+  try { light = localStorage.getItem("theme") === "light"; } catch (e) {}
+  document.documentElement.style.background = light ? "#f4f7fa" : "#0d1126";
+  var again = /[?&]r=\d+/.test(location.search);
+  setTimeout(function () { location.replace("/?r=" + Date.now() + location.hash); }, again ? 1500 : 0);
+})();
+</script>
+</head>
+<body>
+<noscript><p><a href="/?r=1">Open the site</a></p></noscript>
+</body>
+</html>
