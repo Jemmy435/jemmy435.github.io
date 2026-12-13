@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { profile } from "@/content/profile";
+import { BrandMark } from "./BrandMark";
 import { Icon } from "./Icon";
 import { T } from "./Text";
 import { setTheme, useTheme } from "@/lib/theme";
@@ -61,12 +62,8 @@ export function Nav() {
     <header className={s.nav} data-scrolled={scrolled} data-open={open}>
       <div className={`wrap ${s.inner}`}>
         <a className={s.brand} href="#top" aria-label="Back to top">
-          {/* The site's water-drop mark, the same as the browser tab icon */}
-          <svg className={s.seal} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-            <circle cx="32" cy="32" r="29" fill="#0a2238" stroke="#b08a3e" strokeWidth="3" />
-            <path d="M32 14c6 7.6 9 12.6 9 16.8a9 9 0 0 1-18 0C23 26.6 26 21.6 32 14z" fill="#58d0da" />
-            <path d="M19 46h26" stroke="#b08a3e" strokeWidth="2.5" strokeLinecap="round" />
-          </svg>
+          {/* The site's mark (the Hydro emblem in a seal), the same as the browser tab icon */}
+          <BrandMark className={s.seal} />
           <span className={s.brandName}><T v={profile.name} /></span>
         </a>
         <nav aria-label="Sections">

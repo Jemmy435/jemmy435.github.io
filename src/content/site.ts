@@ -19,6 +19,6 @@ export const site: SiteConfig = {
   },
   footerNote: "Built with Next.js and TypeScript, deployed to GitHub Pages.",
   fanNote:
-    "The hero artwork and the Ousia and Pneuma theme motif are fan-made, inspired by Genshin Impact by HoYoverse. This is a personal, non-commercial site and is not affiliated with or endorsed by HoYoverse.",
+    "The Hydro emblem in the site's mark is from Genshin Impact by HoYoverse; the hero artwork and the Ousia and Pneuma theme motif are fan-made, inspired by the game. This is a personal, non-commercial site and is not affiliated with or endorsed by HoYoverse.",
   sourceHref: "https://github.com/Jemmy435/jemmy435.github.io",
 };
