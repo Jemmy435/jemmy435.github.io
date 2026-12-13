@@ -9,7 +9,10 @@
    three a faint highlight: periwinkle (Ousia) / sky cyan (Pneuma), high on the left
    Switching sends one and two across to trade places with a soft pulse while the colours crossfade. */
 
-.scene { position: absolute; inset: 0; z-index: -3; overflow: hidden; pointer-events: none; }
+/* The light ends 2px short of the hero's bottom edge, inside the fade's opaque band (Hero.module.css):
+   at fractional screen scales (125%, browser zoom) that edge falls between device pixels, where the
+   fade only partly covers the last row and a sliver of the light showed through as a line */
+.scene { position: absolute; inset: 0 0 2px; z-index: -3; overflow: hidden; pointer-events: none; }
 .aura { position: absolute; inset: 0; }
 
 .orb {

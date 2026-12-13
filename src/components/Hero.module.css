@@ -60,7 +60,7 @@
    Eased stops, not a straight ramp, so no band shows where the fade begins.
    A flat colour under a mask, not a gradient, so it transitions with the canvas. */
 .hero::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(180px, 34%, 360px); z-index: 0; pointer-events: none;
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: clamp(180px, 34%, 360px); z-index: 0; pointer-events: none;
   background-color: var(--bg);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 0.05) 16%, rgb(0 0 0 / 0.17) 33%, rgb(0 0 0 / 0.38) 50%, rgb(0 0 0 / 0.64) 67%, rgb(0 0 0 / 0.88) 84%, #000 96%);
   mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 0.05) 16%, rgb(0 0 0 / 0.17) 33%, rgb(0 0 0 / 0.38) 50%, rgb(0 0 0 / 0.64) 67%, rgb(0 0 0 / 0.88) 84%, #000 96%);
