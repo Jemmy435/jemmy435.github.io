@@ -235,7 +235,13 @@ export interface HeroArt {
 /** A slot after the build has looked for its files: a URL, or null to draw the built-in layer. */
 export interface ResolvedPair { ousia: string | null; pneuma: string | null }
 /** The orb's swirl per theme: a commissioned picture, or the built-in texture. */
-export interface ResolvedOrb { ousia: string; pneuma: string }
+export interface ResolvedOrb {
+  /** Ousia's water ring (turns counter-clockwise), its blurred haze (the slower layer) and the glass marble (still) */
+  ousia: string;
+  ousiaHaze: string;
+  ousiaCore: string;
+  pneuma: string;
+}
 export interface ResolvedHeroArt {
   backdrop: ResolvedPair & { focus: string };
   orb: ResolvedOrb;

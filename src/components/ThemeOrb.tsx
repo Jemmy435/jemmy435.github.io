@@ -8,10 +8,12 @@ import s from "./ThemeOrb.module.css";
 
 /*
  * The theme switch in the hero: one energy orb. Pneuma is a swirl of gold light
- * round a white star; Ousia a violet-blue nebula vortex round a black hole. Both
- * swirls turn slowly (two layers at different speeds), sparkles orbit and
- * twinkle, the aura breathes, and the whole orb drifts as if in calm water.
- * Hovering spins it up; the layers shift with the pointer at different depths.
+ * round a white star, turning clockwise; Ousia a ring of water, crystals and
+ * violet glow round a glass marble, turning counter-clockwise while the marble
+ * stays still and sends out ripples. Each swirl turns in two layers at
+ * different speeds, sparkles orbit and twinkle, the aura breathes, and the
+ * whole orb drifts as if in calm water. Hovering spins it up; the layers shift
+ * with the pointer at different depths.
  *
  * Clicking it, like the pill in the nav, morphs one into the other: the old
  * form collapses into the core while the vortex whirls on, a flash and a
@@ -43,24 +45,6 @@ function Star() {
       <circle r="48" fill="url(#orb-star-glow)" />
       <path d="M0 -33 Q2.2 -2.2 33 0 Q2.2 2.2 0 33 Q-2.2 2.2 -33 0 Q-2.2 -2.2 0 -33 Z" fill="#ffffff" />
       <path d="M0 -15 Q1 -1 15 0 Q1 1 0 15 Q-1 1 -15 0 Q-1 -1 0 -15 Z" fill="#ffffff" opacity="0.85" transform="rotate(45)" />
-    </svg>
-  );
-}
-
-function Hole() {
-  return (
-    <svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">
-      <defs>
-        <radialGradient id="orb-hole-glow">
-          <stop offset="0.5" stopColor="#8b5cff" stopOpacity="0" />
-          <stop offset="0.6" stopColor="#c4b5ff" stopOpacity="0.7" />
-          <stop offset="0.78" stopColor="#7c5cff" stopOpacity="0.3" />
-          <stop offset="1" stopColor="#6d4aff" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle r="48" fill="url(#orb-hole-glow)" />
-      <circle r="26" fill="#030108" />
-      <circle r="26" fill="none" stroke="#f1ecff" strokeWidth="1.6" />
     </svg>
   );
 }
@@ -155,7 +139,7 @@ export function ThemeOrb({ art, className = "" }: { art: ResolvedOrb; className?
                     <span key={k} className={`${s.form} ${s[k]}`}>
                       <span className={`${s.spin} ${s.slow}`}>
                         {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
-                        <img src={k === "ou" ? art.ousia : art.pneuma} alt="" className={s.echo} decoding="async" />
+                        <img src={k === "ou" ? art.ousiaHaze : art.pneuma} alt="" className={s.echo} decoding="async" />
                       </span>
                       <span className={s.spin}>
                         {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
@@ -167,8 +151,10 @@ export function ThemeOrb({ art, className = "" }: { art: ResolvedOrb; className?
               </span>
               <span className={s.coreWrap} aria-hidden="true">
                 <span className={`${s.core} ${s.ou}`}>
-                  <Hole />
-                  <i className={s.photon} />
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
+                  <img src={art.ousiaCore} alt="" className={s.marble} decoding="async" />
+                  <i className={s.ripple} />
+                  <i className={s.ripple} />
                 </span>
                 <span className={`${s.core} ${s.pn}`}>
                   <span className={s.twinkle}>

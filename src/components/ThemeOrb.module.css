@@ -1,12 +1,13 @@
 /* The hero orb. Positions are percentages of a square box. Back to front:
-   aura, swirl (two turning texture layers per theme), core (black hole or
+   aura, swirl (two turning texture layers per theme), core (glass marble or
    star), flash, shockwave, sparkles.
 
    Each theme's form has an "arriving" and a "leaving" state, and each state
    carries its own timing, so a switch reads as a sequence: the old form
    collapses into the core (ease-in, fast), then the new one blooms out of it
-   (ease-out, slower). The vortex whirls one step clockwise on every switch
-   (--turn, counted on <html> by setTheme), so it never winds backwards. */
+   (ease-out, slower). On every switch the vortex whirls a step in the
+   arriving form's own direction (--turn, counted on <html> by setTheme):
+   counter-clockwise into Ousia, clockwise into Pneuma. */
 
 .stage {
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -80,7 +81,7 @@
   transition: opacity 420ms var(--in), scale 440ms var(--in);
 }
 
-/* ---------- Core: a black hole for Ousia, a star for Pneuma ---------- */
+/* ---------- Core: a glass marble for Ousia, a star for Pneuma ---------- */
 .coreWrap {
   position: absolute; inset: 37%; display: block;
   translate: calc(var(--px, 0) * 16px) calc(var(--py, 0) * 16px);
@@ -99,7 +100,15 @@
   opacity: 0; scale: 0;
   transition: opacity 260ms var(--in), scale 300ms var(--in);
 }
-.photon { position: absolute; inset: 19%; display: block; border-radius: 50%; border: 1.3px solid rgb(185 168 255 / 0.85); }
+/* The marble is cut from the same art as Ousia's ring, at the same scale: 23.85% of the orb's width
+   (91.74% of this 26% box), and its image has a 3px margin round the glass (scripts/cut-ousia.py) */
+.marble { position: absolute; inset: 2.674%; display: block; width: 94.652%; height: 94.652%; max-width: none; }
+/* Ripples leave the marble's glass edge and fade into the water */
+.ripple {
+  position: absolute; inset: 4.13%; display: block; border-radius: 50%; opacity: 0;
+  border: 1.5px solid rgb(168 228 255 / 0.75);
+  box-shadow: 0 0 10px rgb(95 196 255 / 0.45), inset 0 0 6px rgb(95 196 255 / 0.3);
+}
 
 /* ---------- The moment of change ---------- */
 .flash {
@@ -143,9 +152,12 @@
   .aura { animation: breathe 6s ease-in-out infinite alternate; }
   .spin { animation: spin 60s linear infinite; }
   .spin.slow { animation-duration: 110s; }
+  /* Ousia's water turns the other way: counter-clockwise */
+  .form.ou .spin { animation-direction: reverse; }
   .twinkle { animation: star 5s ease-in-out infinite alternate; }
   .turn { animation: star-turn 9s ease-in-out infinite alternate; }
-  .photon { animation: photon 3.6s ease-in-out infinite alternate; }
+  .ripple { animation: ripple 4.2s cubic-bezier(0.25, 0.6, 0.4, 1) infinite; }
+  .ripple + .ripple { animation-delay: -2.1s; }
   .orbitA { animation: spin 46s linear infinite; }
   .orbitB { animation: spin 70s linear infinite reverse; }
   .orbitC { animation: spin 96s linear infinite; }
@@ -184,9 +196,9 @@
 @keyframes breathe { from { scale: 0.96; } to { scale: 1.04; } }
 @keyframes star { from { scale: 0.94; } to { scale: 1.06; } }
 @keyframes star-turn { from { rotate: -8deg; } to { rotate: 8deg; } }
-@keyframes photon {
-  from { scale: 1; opacity: 0.9; }
-  to { scale: 1.08; opacity: 0.35; }
+@keyframes ripple {
+  0% { scale: 1; opacity: 0.8; }
+  100% { scale: 1.5; opacity: 0; }
 }
 @keyframes twinkle {
   0%, 100% { opacity: 0.2; scale: 0.5; }

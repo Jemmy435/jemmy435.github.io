@@ -36,8 +36,9 @@ export function setTheme(next: Theme) {
   // While this is set, buttons and links fade at the switch's pace instead of their quick hover timing,
   // and the hero's ambient orbs swell as they cross (800ms)
   html.dataset.switching = "";
-  // Every switch winds the hero orb's vortex one step further clockwise (--turn)
-  html.style.setProperty("--turn", String(++turns));
+  // The hero orb's vortex whirls a step on each switch, in the arriving form's own direction:
+  // counter-clockwise into Ousia, clockwise into Pneuma (--turn)
+  if (html.dataset.theme !== next) html.style.setProperty("--turn", String((turns += next === "dark" ? -1 : 1)));
   window.clearTimeout(settle);
   settle = window.setTimeout(() => delete html.dataset.switching, 900);
   html.dataset.theme = next;

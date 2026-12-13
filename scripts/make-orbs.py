@@ -1,13 +1,14 @@
 """
-Generates the hero orb's swirl textures: public/orb/ousia.webp and pneuma.webp.
+Generates the Pneuma swirl texture for the hero orb: public/orb/pneuma.webp.
 
   python3 scripts/make-orbs.py            (needs numpy and Pillow)
 
-Ousia: a violet-blue nebula vortex round a dark centre, with star dust.
 Pneuma: luminous gold strands spiralling out of a white-gold centre, with dust.
-Both are transparent and centred; the hero turns them, so keep them round.
-The cores (black hole, star), the aura and the sparkles are drawn in CSS/SVG
-on top (ThemeOrb.tsx), so the textures hold only the swirling energy.
+The texture is transparent and centred; the hero turns it, so keep it round.
+The star, the aura and the sparkles are drawn in CSS/SVG on top (ThemeOrb.tsx).
+
+Ousia's layers (the water ring, its haze and the glass marble) are cut from
+concept art instead: see scripts/cut-ousia.py.
 """
 import sys
 import numpy as np
@@ -95,50 +96,6 @@ def save(rgba, name):
     return img
 
 
-# ------------------------------------------------------------------ Ousia
-def ousia():
-    sx, sy = swirl(2.4)
-    # domain-warped clouds, wound into the vortex
-    qx, qy = fbm(sx * 2.2, sy * 2.2, 11, 4), fbm(sx * 2.2 + 5.2, sy * 2.2 + 1.3, 23, 4)
-    cloud = fbm(sx * 3.1 + 2.2 * qx, sy * 3.1 + 2.2 * qy, 37, 6)
-    cloud = smooth(-0.25, 0.45, cloud)
-    # three arms
-    phase = 3 * (T + 2.1 * np.log(R + 0.03))
-    arms = (0.5 + 0.5 * np.cos(phase)) ** 2.3
-    env = smooth(0.1, 0.22, R) * (1 - smooth(0.5, 0.97, R))
-    d = env * (0.18 + 0.82 * arms) * (0.2 + 1.2 * cloud)
-    # the hot inner edge round the core
-    ring = np.exp(-((R - 0.162) / 0.03) ** 2) * (0.8 + 0.5 * cloud)
-    d = d + 1.15 * ring
-    col = ramp(d, [
-        (0.00, (10, 6, 34, 0)),
-        (0.10, (22, 14, 74, 90)),
-        (0.28, (52, 28, 168, 175)),
-        (0.48, (98, 62, 255, 225)),
-        (0.70, (126, 128, 255, 245)),
-        (0.95, (196, 206, 255, 255)),
-        (1.30, (246, 246, 255, 255)),
-    ])
-    # blue drifts through part of the cloud, magenta-violet through another
-    hue = fbm(sx * 1.4 + 9, sy * 1.4 - 4, 51, 3)
-    blue = smooth(0.0, 0.35, hue)[..., None]
-    mag = smooth(-0.05, -0.35, hue)[..., None]
-    col[..., :3] = col[..., :3] * (1 - 0.45 * blue) + np.array([60, 120, 255]) * 0.45 * blue
-    col[..., :3] = col[..., :3] * (1 - 0.4 * mag) + np.array([168, 74, 255]) * 0.4 * mag
-    # the densest folds catch the light
-    hot = smooth(0.75, 1.25, d)[..., None]
-    col[..., :3] = col[..., :3] * (1 - 0.5 * hot) + np.array([236, 232, 255]) * 0.5 * hot
-    # a dark heart (the black-hole core is drawn on top, this keeps it dark mid-morph)
-    heart = 1 - smooth(0.1, 0.15, R)
-    col[..., :3] = col[..., :3] * (1 - heart[..., None]) + np.array([6, 3, 20]) * heart[..., None]
-    col[..., 3] = np.maximum(col[..., 3], 255 * heart)
-    # star dust in the clouds
-    stars = dust(d * env + 0.03 * env, 2300, 7, (0.45, 1.25))
-    col[..., :3] = col[..., :3] + stars[..., None] * np.array([230, 235, 255]) * 0.95
-    col[..., 3] = np.maximum(col[..., 3], 255 * stars * env)
-    return save(col, "ousia")
-
-
 # ------------------------------------------------------------------ Pneuma
 def pneuma():
     sx, sy = swirl(1.6)
@@ -170,6 +127,5 @@ def pneuma():
 
 
 if __name__ == "__main__":
-    ousia()
     pneuma()
     print("wrote", OUT)
