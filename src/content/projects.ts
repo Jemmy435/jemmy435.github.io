@@ -9,6 +9,98 @@ export const work: SectionHead = {
 export const projects: Project[] = [
   /* ------------------------------------------------------------------ */
   {
+    id: "tenant-hardening",
+    layout: "featured",
+    tag: "Microsoft 365 security",
+    status: { label: "Open source", tone: "live" },
+    title: "ISO 27001-aligned security hardening for a client's Microsoft 365 tenant",
+    lead:
+      "Audited the tenant, then rebuilt its Windows and macOS device baselines and Conditional Access as code, with each part mapped to the ISO 27001:2022 Annex A controls it supports. Every baseline was built and tested in a reference tenant, imported with PowerShell and rolled out to a pilot group, with a dry run and a rollback for each change. An anonymised copy is on GitHub.",
+    facts: [
+      { value: "12", label: "Windows policies" },
+      { value: "18", label: "macOS policies and scripts" },
+      { value: "4", label: "Conditional Access policies" },
+      { value: "31", label: "Annex A controls mapped" },
+    ],
+    diagram: {
+      description:
+        "A read-only audit and a reference tenant feed settings-catalog JSON for Windows and macOS. PowerShell import scripts check the tenant, refuse leftover reference values and dry-run first, then create the policies unassigned and log every ID for rollback. The policies then go to a pilot group, with Conditional Access in report-only.",
+      rows: [
+        {
+          kind: "flow",
+          label: "Build",
+          items: [
+            {
+              caption: "Inputs",
+              nodes: [
+                { title: "Read-only audit", text: "Entra, Intune, Exchange, Defender and Purview settings as JSON" },
+                { title: "Reference tenant", text: "Baselines built and UAT-tested before porting" },
+                { title: "Settings-catalog JSON", text: "12 Windows and 18 macOS items, one manifest per set" },
+              ],
+            },
+            {
+              caption: "Import",
+              nodes: [
+                {
+                  title: "PowerShell import",
+                  variant: "job",
+                  meta: { icon: "shield", text: "Microsoft Graph, locked to one tenant" },
+                  steps: [
+                    "Check tenant ID and domain",
+                    "Refuse leftover reference values",
+                    "Dry run, then type CREATE",
+                    "Create unassigned, log every ID",
+                    "Undo a run from its log",
+                  ],
+                },
+              ],
+            },
+            {
+              caption: "Customer tenant",
+              nodes: [
+                {
+                  title: "Pilot group",
+                  text: "Only the pilot gets the new settings until UAT signs off",
+                  outcomes: [
+                    { text: "Baselines assigned", ok: true },
+                    { text: "Conditional Access in report-only", ok: true },
+                    { text: "Break-glass accounts excluded", ok: true },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          kind: "steps",
+          label: "Rollout",
+          items: [
+            "Audit and quick wins",
+            "Import unassigned",
+            "Pilot and UAT",
+            "Close gaps, retire old policies",
+          ],
+        },
+      ],
+    },
+    pointsTitle: "How it stays safe",
+    points: [
+      { icon: "shield", title: "Locked to one tenant", text: "Scripts check the signed-in tenant ID and domain before reading or changing anything, and the risky ones ask for a typed confirmation." },
+      { icon: "refresh", title: "Dry run and rollback", text: "Every change script shows its plan first, logs each object it creates, and undoes only its own changes with -Rollback." },
+      { icon: "layers", title: "Ported, not retyped", text: "Baselines move from the reference tenant as JSON, and the import refuses any file still holding a reference value, even inside base64 payloads." },
+      { icon: "user", title: "Pilot first", text: "Policies are created unassigned and go to a pilot group only. New Conditional Access policies start in report-only." },
+      { icon: "list", title: "Mapped to ISO 27001", text: "Each folder lists the Annex A controls it supports, from secure authentication to logging, so the work doubles as audit evidence." },
+      { icon: "lock", title: "Safe to share", text: "The public copy replaces every customer name, ID and domain, and a helper script fills in your own tenant's values." },
+    ],
+    stack: [
+      "PowerShell", "Microsoft Graph", "Intune settings catalog", "Entra Conditional Access", "Defender for Endpoint",
+      "Defender for Office 365", "Purview", "Exchange Online", "Apple Business Manager",
+    ],
+    link: { label: "Code on GitHub", href: "https://github.com/Jemmy435/m365-iso27001-hardening" },
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
     id: "signatures",
     layout: "featured",
     tag: "Microsoft 365 automation",
