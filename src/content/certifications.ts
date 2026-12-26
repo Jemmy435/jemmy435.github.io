@@ -19,7 +19,7 @@ export const certifications: Certifications = {
     {
       title: "Course certificates",
       items: [
-        { name: "Red Hat System Administration I (RH124)", issuer: "Red Hat", href: "https://www.credly.com/badges/68e6aa0d-b879-4103-a558-4006323d9908" },
+        { name: "Red Hat System Administration I (RH124)", issuer: "Red Hat" },
         { name: "CCNA: Introduction to Networks", issuer: "Cisco" },
         { name: "CCNA: Switching, Routing, and Wireless Essentials", issuer: "Cisco" },
         { name: "CCNA: Enterprise Networking, Security, and Automation", issuer: "Cisco" },
