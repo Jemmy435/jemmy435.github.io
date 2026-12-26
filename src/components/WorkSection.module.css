@@ -1,0 +1,16 @@
+.work { overflow-x: clip; }
+.inner { position: relative; }
+
+/* Hairline clockwork in the top-right background */
+.astrolabe {
+  position: absolute; z-index: 0; top: -8rem; right: -15rem;
+  color: var(--ink); opacity: 0.16;
+}
+:global([data-theme="dark"]) .astrolabe { color: #c7d2fe; opacity: 0.16; }
+.inner > :global(.sec-head) { position: relative; z-index: 1; }
+
+.cards { position: relative; z-index: 1; }
+
+@media (max-width: 860px) {
+  .astrolabe { top: -5rem; right: -12rem; scale: 0.6; transform-origin: top right; opacity: 0.1; }
+}

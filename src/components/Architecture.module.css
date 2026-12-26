@@ -1,0 +1,169 @@
+.dg {
+  --canvas: var(--bg);
+  /* Brass walls, the same glass as the site's other pipes, light running through */
+  --wall: color-mix(in srgb, var(--brass) 72%, var(--canvas));
+  --glass-in: color-mix(in srgb, var(--stream) 20%, var(--canvas));
+  --light: var(--stream);
+  container-type: inline-size;
+  margin: 0; display: flex; flex-direction: column; gap: 1.35rem; position: relative;
+  padding: clamp(0.75rem, 2.5vw, 1.5rem); border-radius: 4px;
+  background: var(--canvas); border: 1px solid var(--card-line);
+}
+
+.plan { display: flex; flex-direction: column; gap: inherit; }
+.drawing { display: block; width: 100%; height: auto; overflow: visible; }
+.tall { display: none; }
+
+/* ---------- Zones ---------- */
+.zones rect { fill: color-mix(in srgb, var(--stream) 4%, transparent); stroke: var(--card-line); stroke-width: 1; }
+.zones text { font-size: 12.5px; font-weight: 600; fill: var(--brass-ink); }
+
+/* ---------- Pipes ---------- */
+.walls path,
+.glass path,
+.flow path,
+.rare path { fill: none; stroke-linejoin: round; }
+.walls path { stroke: var(--wall); stroke-width: 7.4; }
+.glass path { stroke: var(--glass-in); stroke-width: 5; }
+.flow path { stroke: var(--light); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 11 61; stroke-dashoffset: -26; }
+.rare path { stroke: var(--wall); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.fittings path { fill: none; stroke: var(--wall); stroke-width: 1.4; }
+.fittings .arrow { fill: var(--brass); stroke: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .dg[data-live="true"] .flow path { animation: run 1.8s linear infinite; }
+}
+@keyframes run { to { stroke-dashoffset: -98; } }
+
+/* ---------- Services ---------- */
+.node > rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
+.node text { font-size: 14.2px; font-weight: 600; fill: var(--ink); }
+.node .note { font-size: 12.4px; font-weight: 500; fill: var(--muted); }
+:global([data-theme="dark"]) .node > .plate { fill: #eef1fa; }
+.mark { overflow: visible; }
+.mark path { fill: var(--ink); }
+.night { display: none; }
+:global([data-theme="dark"]) .day { display: none; }
+:global([data-theme="dark"]) .night { display: inline; }
+
+/* The gear round the part that does the work */
+.gear { color: var(--brass); --gear-fill: var(--brass-soft); --gear-face: var(--surface); }
+@media (prefers-reduced-motion: no-preference) {
+  .dg[data-live="true"] .gear { animation: turn 40s linear infinite; }
+}
+@keyframes turn { to { transform: rotate(360deg); } }
+
+/* ---------- Numbers and labels on the pipes ---------- */
+.badge circle,
+.marks circle { fill: var(--primary-soft); stroke: var(--canvas); stroke-width: 3; paint-order: stroke; }
+.marks .number,
+.node .number {
+  text-anchor: middle; font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 11.5px; font-weight: 600;
+  fill: var(--primary);
+}
+.label { font-size: 12.4px; font-weight: 500; fill: var(--body); stroke: var(--canvas); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; }
+
+/* ---------- While a failover runs ---------- */
+.zones rect,
+.walls path,
+.glass path,
+.flow path,
+.fittings g,
+.node,
+.marks circle,
+.badge circle,
+.number { transition: opacity 0.5s, stroke 0.5s, fill 0.5s; }
+.zones [data-serving="true"] rect { stroke: var(--stream); stroke-width: 1.5; }
+.zones [data-serving="false"] rect { stroke-dasharray: 5 5; }
+.walls [data-dry] { stroke: color-mix(in srgb, var(--brass) 34%, var(--canvas)); }
+.glass [data-dry] { stroke: var(--canvas); }
+.flow [data-dry] { opacity: 0; }
+.fittings [data-dry] { opacity: 0.45; }
+.node[data-off] { opacity: 0.32; }
+.node[data-changed] > rect { stroke: var(--stream); stroke-width: 1.6; }
+.drawing [data-done] > circle { fill: var(--stream); }
+.drawing [data-done] > .number.number { fill: var(--on-primary); }
+
+/* ---------- The steps in words ---------- */
+.steps {
+  list-style: none; counter-reset: st; display: grid; gap: 0.75rem 1.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  padding-top: 1.2rem; border-top: 1px solid var(--card-line);
+}
+.steps li {
+  counter-increment: st; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0.65rem;
+  font-size: 0.88rem; font-weight: 500; line-height: 1.5; color: var(--body);
+}
+.steps li::before {
+  content: counter(st); display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; margin-top: 0.06rem;
+  font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.72rem; font-weight: 600;
+  background: var(--primary-soft); color: var(--primary);
+}
+
+.steps li[data-done="true"] { color: var(--ink); }
+.steps li[data-done="true"]::before { background: var(--stream); color: var(--on-primary); }
+.steps li,
+.steps li::before { transition: color 0.4s, background-color 0.4s; }
+
+.also { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 1rem; align-items: baseline; }
+.also p { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+.also ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
+.also li { display: flex; gap: 0.5rem; font-size: 0.86rem; font-weight: 500; color: var(--body); }
+.also li::before { content: ""; flex: none; width: 5px; height: 5px; margin-top: 0.62em; transform: rotate(45deg); background: var(--stream); }
+
+@container (max-width: 780px) {
+  .wide { display: none; }
+  .tall { display: block; max-width: 440px; margin-inline: auto; }
+  .node text { font-size: 12.8px; }
+  .zones text { font-size: 12px; }
+  .also { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+}
+
+/* Tablets: the tall drawing with its steps beside it */
+@container (min-width: 600px) and (max-width: 780px) {
+  .plan { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 1.75rem; align-items: start; }
+  .steps { grid-template-columns: minmax(0, 1fr); padding: 0 0 0 1.5rem; border-top: 0; border-left: 1px solid var(--card-line); }
+  .dg[data-variant="print"] .steps { border-left-color: color-mix(in srgb, var(--news-rule) 30%, transparent); }
+}
+
+/* ---------- Print: the diagram as an engraved newspaper plate ---------- */
+.dg[data-variant="print"] {
+  --canvas: var(--paper);
+  --wall: var(--news-ink);
+  --glass-in: var(--paper);
+  --light: var(--news-ink);
+  background: transparent; border: 1px solid var(--news-rule); border-radius: 0;
+  font-family: var(--font-newsprint), Georgia, serif; color: var(--news-ink);
+}
+.dg[data-variant="print"] .zones rect { rx: 0; fill: color-mix(in srgb, var(--news-rule) 4%, transparent); stroke: color-mix(in srgb, var(--news-rule) 60%, transparent); }
+.dg[data-variant="print"] .zones text { font-size: 14px; font-weight: 400; font-style: italic; fill: var(--news-ink); }
+.dg[data-variant="print"] .walls path { stroke-width: 6.6; }
+.dg[data-variant="print"] .glass path { stroke-width: 4.4; }
+/* An ink dot runs between the rules */
+.dg[data-variant="print"] .flow path { stroke-width: 4.4; stroke-dasharray: 0.1 71.9; }
+.dg[data-variant="print"] .fittings .arrow { fill: var(--news-ink); }
+.dg[data-variant="print"] .node > rect {
+  rx: 2px; fill: var(--paper); stroke: color-mix(in srgb, var(--news-rule) 80%, transparent);
+  filter: drop-shadow(2px 2px 0 color-mix(in srgb, var(--news-rule) 22%, transparent));
+}
+.dg[data-variant="print"] .node text { font-size: 15.4px; font-weight: 700; fill: var(--news-ink); }
+.dg[data-variant="print"] .node .note { font-size: 13.4px; font-weight: 400; fill: var(--news-muted); }
+.dg[data-variant="print"] .mark path { fill: var(--news-ink); }
+.dg[data-variant="print"] .gear { color: var(--news-rule); --gear-fill: var(--paper-2); --gear-face: var(--paper); }
+.dg[data-variant="print"] :is(.marks, .badge) circle { fill: var(--news-ink); stroke: var(--paper); }
+.dg[data-variant="print"] :is(.marks, .node) .number { fill: var(--paper); font-family: var(--font-newsprint), serif; font-size: 13.5px; font-weight: 700; }
+.dg[data-variant="print"] .label { font-size: 13.6px; font-style: italic; font-weight: 400; fill: var(--news-ink); }
+.dg[data-variant="print"] .steps { border-top-color: color-mix(in srgb, var(--news-rule) 30%, transparent); }
+.dg[data-variant="print"] .steps li { font-size: 0.98rem; font-weight: 400; color: var(--news-ink); }
+.dg[data-variant="print"] .steps li::before { background: var(--news-ink); color: var(--paper); font-family: var(--font-newsprint), serif; font-size: 0.86rem; font-weight: 700; }
+.dg[data-variant="print"] .also p { font-size: 0.95rem; font-style: italic; font-weight: 400; color: var(--news-ink); }
+.dg[data-variant="print"] .also li { font-size: 0.95rem; font-weight: 400; color: var(--news-ink); }
+.dg[data-variant="print"] .also li::before { background: var(--news-ink); }
+.caption {
+  order: 99; padding-top: 0.7rem; border-top: 1px solid color-mix(in srgb, var(--news-rule) 30%, transparent);
+  font-size: 0.95rem; font-style: italic; line-height: 1.45; color: var(--news-muted);
+}
+.caption b { font-style: normal; font-weight: 700; color: var(--news-ink); }
+@container (max-width: 780px) {
+  .dg[data-variant="print"] .node text { font-size: 14px; }
+  .dg[data-variant="print"] .zones text { font-size: 13.4px; }
+}

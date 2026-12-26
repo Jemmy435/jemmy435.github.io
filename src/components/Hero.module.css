@@ -1,0 +1,133 @@
+/* The hero, back to front: the canvas (this element), the ambient orbs and the
+   pointer glow (HeroScene), then the text and the energy orb (ThemeOrb.tsx).
+
+   Ousia, the night theme, is the default; Pneuma, the day theme, applies under
+   [data-theme="light"]. Switching takes 800ms on --ease. */
+.hero {
+  /* Shorter screens get less air above the name */
+  --pad: clamp(2rem, min(5.5vw, 7svh), 4.75rem);
+
+  /* Clipped sideways only: the orb's aura may soften onto the page below instead of
+     being cut at the edge (the ambient light clips itself, HeroScene .scene) */
+  position: relative; isolation: isolate; overflow-x: clip; overflow-y: visible;
+  container-type: inline-size;
+  display: flex; flex-direction: column;
+  /* Runs up under the transparent nav so the background is continuous */
+  margin-top: -68px;
+  min-height: clamp(720px, 100svh, 1000px);
+  padding-top: calc(68px + var(--pad));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* The canvas: deep midnight navy for Ousia */
+  background-color: #0d1126;
+  transition: background-color 800ms var(--ease);
+
+  /* Text and controls */
+  --h-ink: #ffffff;
+  --h-body: #d5dbf3;
+  --h-pill: rgb(14 20 50 / 0.5);
+  --h-pill-line: rgb(255 255 255 / 0.16);
+  --h-pin: #aab3ff;
+  --h-cta: #a9b0ff;
+  --h-cta-ink: #10153a;
+  --h-cta-glow: rgb(120 132 255 / 0.55);
+  --h-ghost: rgb(12 18 46 / 0.55);
+  --h-ghost-line: rgb(255 255 255 / 0.2);
+  --h-link: #c3cbf6;
+}
+
+/* ---------- Pneuma: warm pearl ivory ---------- */
+:global([data-theme="light"]) .hero {
+  background-color: #f4f7fa;
+
+  --h-ink: #0d1a36;
+  --h-body: #213456;
+  --h-pill: rgb(255 255 255 / 0.62);
+  --h-pill-line: rgb(13 26 54 / 0.12);
+  --h-pin: #c58a12;
+  --h-cta: #f3c24f;
+  --h-cta-ink: #1a1f3b;
+  --h-cta-glow: rgb(214 150 30 / 0.45);
+  --h-ghost: rgb(255 255 255 / 0.62);
+  --h-ghost-line: rgb(13 26 54 / 0.16);
+  --h-link: #154a86;
+}
+
+/* Scrolled out of view: every animation in the hero holds still (set by HeroScene) */
+.hero[data-idle] * { animation-play-state: paused !important; }
+
+/* The ambient light thins out over the lower part of the hero and is gone by
+   its edge, so the page below (the same canvas colour) continues without a seam.
+   Eased stops, not a straight ramp, so no band shows where the fade begins.
+   A flat colour under a mask, not a gradient, so it transitions with the canvas. */
+.hero::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: clamp(180px, 34%, 360px); z-index: 0; pointer-events: none;
+  background-color: var(--bg);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 0.05) 16%, rgb(0 0 0 / 0.17) 33%, rgb(0 0 0 / 0.38) 50%, rgb(0 0 0 / 0.64) 67%, rgb(0 0 0 / 0.88) 84%, #000 96%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 0.05) 16%, rgb(0 0 0 / 0.17) 33%, rgb(0 0 0 / 0.38) 50%, rgb(0 0 0 / 0.64) 67%, rgb(0 0 0 / 0.88) 84%, #000 96%);
+  transition: background-color 800ms var(--ease);
+}
+
+/* ---------- Text on the left, the orb on the right ---------- */
+.inner {
+  position: relative; z-index: 1; flex: 1;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: center;
+  gap: 2rem clamp(1.5rem, 4vw, 4rem);
+  padding-bottom: clamp(3rem, 9vh, 7rem);
+}
+.copy { padding-top: clamp(0rem, 1vw, 1rem); max-width: 40rem; }
+.orbit { display: grid; place-items: center; }
+/* The orb's box; its dense swirl is about 70% of this. Sized by the screen's
+   height too, so it stays on screen. Nudged toward the name. */
+.orb { width: clamp(300px, min(38vw, 64svh), 540px); translate: calc(-1 * clamp(0px, 2vw, 32px)) 0; }
+
+.where {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.32rem 0.85rem 0.32rem 0.65rem; border-radius: 999px;
+  font-size: 0.86rem; font-weight: 500; letter-spacing: 0.01em; line-height: 1.4;
+  color: var(--h-body); background: var(--h-pill); border: 1px solid var(--h-pill-line);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: color 800ms var(--ease), background-color 800ms var(--ease), border-color 800ms var(--ease);
+}
+.where svg { color: var(--h-pin); transition: color 800ms var(--ease); }
+
+.name {
+  margin-top: 0.9rem;
+  font-family: var(--font-hero), "Playfair Display", Didot, Georgia, serif;
+  font-size: clamp(3.6rem, min(9.4vw, 15.5svh), 8.2rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.012em;
+  padding-bottom: 0.1em;
+  color: var(--h-ink);
+  transition: color 800ms var(--ease);
+}
+
+.lede {
+  margin-top: 0.9rem; max-width: 34rem;
+  font-size: clamp(1.04rem, 1.5vw, 1.18rem); line-height: 1.62; color: var(--h-body);
+  transition: color 800ms var(--ease);
+}
+.lede strong { color: var(--h-ink); font-weight: 600; transition: color 800ms var(--ease); }
+
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 0.85rem; margin-top: 1.9rem; }
+.primary,
+.ghost { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, transform 0.2s ease; }
+:global(html[data-switching]) :is(.primary, .ghost, .where, .textLinks a) { transition-duration: 800ms; transition-timing-function: var(--ease); }
+.primary {
+  background: var(--h-cta); color: var(--h-cta-ink);
+  box-shadow: 0 10px 26px -12px var(--h-cta-glow), inset 0 1px 0 rgb(255 255 255 / 0.4);
+}
+.primary:hover { filter: brightness(1.07) saturate(1.05); }
+.ghost {
+  background: var(--h-ghost); color: var(--h-ink); border-color: var(--h-ghost-line);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.ghost:hover { border-color: color-mix(in srgb, var(--h-ink) 45%, transparent); }
+.textLinks { display: inline-flex; gap: 1.1rem; margin-left: 0.35rem; }
+.textLinks a { color: var(--h-link); font-weight: 500; transition: color 0.2s ease; }
+
+/* One column: the text, then the orb, centred */
+@media (max-width: 860px) {
+  .inner { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; padding-bottom: 2.5rem; }
+  .orb { width: clamp(260px, 84vw, 400px); translate: none; }
+}

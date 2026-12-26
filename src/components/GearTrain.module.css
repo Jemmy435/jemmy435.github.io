@@ -1,0 +1,9 @@
+.train { position: absolute; width: 760px; height: 640px; pointer-events: none; }
+.wheel { position: absolute; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1px; }
+.wheel :is(path, circle) { vector-effect: non-scaling-stroke; }
+@media (prefers-reduced-motion: no-preference) {
+  .cw { animation: wheel-cw var(--dur) linear infinite; }
+  .ccw { animation: wheel-ccw var(--dur) linear infinite; }
+}
+@keyframes wheel-cw { to { transform: rotate(360deg); } }
+@keyframes wheel-ccw { to { transform: rotate(-360deg); } }

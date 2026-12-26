@@ -1,0 +1,330 @@
+/* Tailwind v4: theme and utilities only. Preflight is left out so the
+   hand-written styles below keep their defaults. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* dark: utilities follow the site toggle, not the OS setting */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+/* =====================================================================
+   Theme tokens.
+   Light is Pneuma (breath): pearl marble, hydro blue, brass and a gold glow.
+   Dark is Ousia (substance): indigo night, periwinkle, brass and a violet glow.
+   Ousia is the default (see ThemeScript).
+   ===================================================================== */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  /* The page sits on the hero's own canvas (pearl ivory), so nothing changes below it */
+  --bg: #f4f7fa;
+  --bg-2: #e9f0f5;
+  --surface: #fbfcfc;
+  --surface-2: #eaf0f3;
+  --line: #d2dde3;
+  --line-strong: #b4c6cf;
+  --ink: #0b2135;
+  --body: #2a4155;
+  --muted: #566d80;
+  --primary: #17679c;
+  --primary-soft: #dcebf4;
+  --on-primary: #ffffff;
+  --aqua: #2a9cae;
+  --aqua-soft: #d5eff2;
+  --brass: #b08a3e;
+  --brass-hi: #ecd496;
+  --brass-lo: #7a5a1c;
+  --brass-ink: #765718;
+  --brass-soft: #f1e7d0;
+  /* Energy in the conduits: Pneuma gold by day */
+  --energy: #dea126;
+  --energy-hi: #ffe7a3;
+  --energy-glow: rgb(240 186 60 / 0.55);
+  --glow: #e9b949;
+  --glow-soft: #fbefcb;
+  --stream: #38bdf8;
+  --hairline-gold: rgb(212 175 55 / 0.5);
+  --card-line: rgb(212 175 55 / 0.35);
+  --cross: rgb(186 150 46 / 0.85);
+  --glass: rgb(251 252 252 / 0.78);
+  --panel-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 24px 48px -32px rgb(11 33 53 / 0.35);
+  /* Newspaper: day edition */
+  --paper: #f1eee6;
+  --paper-2: #e7e2d6;
+  --news-ink: #1d1b17;
+  --news-muted: #55514a;
+  --news-rule: #1d1b17;
+  --news-bar: #1d1b17;
+  --news-bar-ink: #f1eee6;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* The page sits on the hero's own canvas (midnight navy), so nothing changes below it */
+  --bg: #0d1126;
+  --bg-2: #111630;
+  --surface: #10152f;
+  --surface-2: #161c3b;
+  --line: #242b55;
+  --line-strong: #343d70;
+  --ink: #eceefb;
+  --body: #c4c9e6;
+  --muted: #8e95bf;
+  --primary: #9daaff;
+  --primary-soft: #1e2552;
+  --on-primary: #0a0d22;
+  --aqua: #62d3e3;
+  --aqua-soft: #122b47;
+  --brass: #d3b06b;
+  --brass-hi: #f0d89c;
+  --brass-lo: #8a6a2c;
+  --brass-ink: #e3c88a;
+  --brass-soft: #2b2617;
+  /* Ousia violet-blue by night */
+  --energy: #7a70f2;
+  --energy-hi: #cbc4ff;
+  --energy-glow: rgb(122 112 242 / 0.6);
+  --glow: #8f7dff;
+  --glow-soft: #231d55;
+  --stream: #818cf8;
+  --hairline-gold: rgb(212 175 55 / 0.45);
+  --card-line: rgb(129 140 248 / 0.28);
+  --cross: rgb(165 180 252 / 0.75);
+  --glass: rgb(16 21 47 / 0.74);
+  --panel-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 48px -28px rgb(0 0 0 / 0.7);
+  /* Newspaper: night edition */
+  /* Night edition: charcoal-slate stock, warm off-white ink, gold rules */
+  --paper: #23262d;
+  --paper-2: #2c3038;
+  --news-ink: #efe6d2;
+  --news-muted: #bdb197;
+  --news-rule: #c9a65e;
+  --news-bar: #c9a65e;
+  --news-bar-ink: #1d1f24;
+}
+
+/* Water in the scroll conduit: the same blue in both themes */
+:root {
+  --water: #2f86e8;
+  --water-hi: #c2e2ff;
+  --water-glow: rgb(47 134 232 / 0.5);
+}
+
+/* =====================================================================
+   Base: element defaults live in a layer so Tailwind utilities win over them
+   ===================================================================== */
+@layer base {
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--body);
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+/* A theme switch runs on the hero's pace, so the page below meets the hero without a seam */
+html[data-switching] body { transition-duration: 800ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+
+h1, h2, h3, h4 { margin: 0; color: var(--ink); text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--primary); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+button { font: inherit; color: inherit; }
+ul, ol { margin: 0; padding: 0; }
+svg { flex: none; }
+
+:focus-visible { outline: 2px solid var(--aqua); outline-offset: 3px; border-radius: 6px; }
+}
+
+/* =====================================================================
+   The pointer, in the colours of the buttons: a dark arrow with a rim in the theme's colour,
+   like the outlined button. Over everything you can click it fills up, like the solid one.
+   Drawn in src/cursors/, scripts/render-cursors.py makes the PNGs. "3 3" is the tip.
+   Each rule comes twice: the first line is for browsers without image-set() here. The second
+   also names the other theme's arrow, so it is loaded before the first switch.
+   ===================================================================== */
+button:enabled { cursor: pointer; } /* high-contrast mode keeps the system's own pointer */
+@media (any-pointer: fine) and (forced-colors: none) {
+  html {
+    cursor: url("../cursors/ousia.png") 3 3, auto;
+    cursor: image-set(url("../cursors/ousia.png") 1x, url("../cursors/ousia-2x.png") 2x) 3 3, image-set(url("../cursors/pneuma.png") 1x, url("../cursors/pneuma-2x.png") 2x) 3 3, auto;
+  }
+  html[data-theme="light"] {
+    cursor: url("../cursors/pneuma.png") 3 3, auto;
+    cursor: image-set(url("../cursors/pneuma.png") 1x, url("../cursors/pneuma-2x.png") 2x) 3 3, image-set(url("../cursors/ousia.png") 1x, url("../cursors/ousia-2x.png") 2x) 3 3, auto;
+  }
+  :is(a[href], button:enabled, summary, label) {
+    cursor: url("../cursors/ousia-link.png") 3 3, pointer;
+    cursor: image-set(url("../cursors/ousia-link.png") 1x, url("../cursors/ousia-link-2x.png") 2x) 3 3, image-set(url("../cursors/pneuma-link.png") 1x, url("../cursors/pneuma-link-2x.png") 2x) 3 3, pointer;
+  }
+  [data-theme="light"] :is(a[href], button:enabled, summary, label) {
+    cursor: url("../cursors/pneuma-link.png") 3 3, pointer;
+    cursor: image-set(url("../cursors/pneuma-link.png") 1x, url("../cursors/pneuma-link-2x.png") 2x) 3 3, image-set(url("../cursors/ousia-link.png") 1x, url("../cursors/ousia-link-2x.png") 2x) 3 3, pointer;
+  }
+  button:disabled { cursor: inherit; }
+}
+
+.display { font-family: var(--font-display), "Libre Baskerville", Baskerville, Georgia, serif; font-weight: 700; letter-spacing: -0.02em; }
+
+.wrap { width: min(1120px, 100% - 2 * clamp(1.1rem, 4vw, 2.5rem)); margin-inline: auto; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip {
+  position: absolute; left: 1rem; top: -3rem; z-index: 100; padding: 0.5rem 0.9rem;
+  border-radius: 8px; background: var(--ink); color: var(--bg); transition: top 0.2s;
+}
+.skip:focus { top: 1rem; }
+
+/* Placeholder highlight: see src/lib/todo.ts */
+.todo {
+  background: linear-gradient(transparent 55%, color-mix(in srgb, var(--brass) 38%, transparent) 55%);
+  border-bottom: 1px dashed var(--brass);
+  cursor: help;
+}
+/* Large display type: underline only, a highlight block would swamp it */
+.display .todo { background: none; border-bottom-width: 2px; }
+
+/* =====================================================================
+   Sections
+   ===================================================================== */
+.section { padding-block: clamp(4.5rem, 10vw, 7.5rem) 0; }
+.section:last-of-type { padding-bottom: clamp(4.5rem, 10vw, 7rem); }
+
+.sec-head { display: grid; gap: 0.9rem; max-width: 46rem; margin-bottom: clamp(2rem, 5vw, 3rem); }
+.sec-head h2 {
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-size: clamp(2.1rem, 4.6vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.sec-head p { font-size: 1.08rem; color: var(--muted); max-width: 62ch; }
+.ornament { width: 108px; height: 14px; color: var(--brass); opacity: 0.85; }
+
+/* =====================================================================
+   Shared pieces
+   ===================================================================== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+  min-height: 44px; padding: 0.6rem 1.15rem; border-radius: 999px;
+  border: 1.5px solid transparent; font-weight: 600; font-size: 0.95rem; line-height: 1;
+  text-decoration: none; white-space: nowrap;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.75; }
+.btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: 0 8px 20px -10px var(--primary); }
+.btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 86%, var(--ink)); }
+.btn-ghost { border-color: var(--line-strong); color: var(--ink); background: transparent; }
+.btn-ghost:hover { border-color: var(--brass); }
+
+.tag {
+  display: inline-flex; align-items: center; padding: 0.22rem 0.65rem; border-radius: 999px;
+  font-size: 0.8rem; font-weight: 600; color: var(--primary); background: var(--primary-soft);
+}
+/* Flat pill badge with a gold hairline (indigo at night) */
+.tag.pill {
+  padding: 0.24rem 0.75rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.005em;
+  color: var(--brass-ink); background: rgb(212 175 55 / 0.1); border: 1px solid rgb(212 175 55 / 0.45);
+}
+[data-theme="dark"] .tag.pill { color: #c7d2fe; background: rgb(129 140 248 / 0.12); border-color: rgb(129 140 248 / 0.4); }
+
+.status {
+  display: inline-flex; align-items: center; gap: 0.5rem; color: var(--muted);
+  font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 0.76rem; font-weight: 500; letter-spacing: 0.01em;
+}
+.status::before {
+  content: ""; width: 6px; height: 6px; transform: rotate(45deg);
+  background: var(--stream); box-shadow: 0 0 6px var(--stream);
+}
+.status[data-tone="wip"]::before { background: var(--brass); box-shadow: 0 0 6px color-mix(in srgb, var(--brass) 60%, transparent); }
+
+/* Telemetry row: mono value over a small label, hairline cells */
+.facts {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0;
+  border-block: 1px solid var(--card-line);
+}
+.facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.35rem; padding: 0.85rem 1rem 0.9rem; min-width: 0; }
+.facts div + div { border-left: 1px solid var(--card-line); }
+.facts div:first-child { padding-left: 0; }
+.facts dt { color: var(--muted); font-size: 0.84rem; font-weight: 500; line-height: 1.35; }
+.facts dd { margin: 0; }
+@media (max-width: 640px) {
+  .facts { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts div:nth-child(odd) { padding-left: 0; }
+  .facts div:nth-child(odd) + div { border-left: 1px solid var(--card-line); }
+  .facts div:nth-child(3) { border-left: 0; }
+  .facts div:nth-child(n + 3) { border-top: 1px solid var(--card-line); }
+  .facts div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chips li {
+  padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.82rem; font-weight: 500;
+  color: var(--body); background: var(--surface-2); border: 1px solid var(--line);
+}
+
+/* "How it works" points */
+.points { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1rem 1.75rem; }
+.points li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 0.85rem; align-items: start; }
+.points .ic {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 4px;
+  color: var(--primary); background: var(--primary-soft);
+}
+.points strong { display: block; color: var(--ink); font-weight: 600; margin-bottom: 0.15rem; }
+.points p { font-size: 0.94rem; color: var(--body); }
+
+.how-title { font-size: 1rem; font-weight: 600; color: var(--ink); }
+
+/* Panels: flat cards with a hairline border and CAD-style corner crosshairs */
+.panel {
+  --arm: 13px;
+  position: relative; border-radius: 3px; background: var(--surface);
+  border: 1px solid var(--card-line);
+  transition: border-color 0.3s ease;
+}
+.panel:hover { border-color: color-mix(in srgb, var(--card-line) 50%, var(--cross)); }
+.panel::before {
+  --h: linear-gradient(var(--cross), var(--cross));
+  content: ""; position: absolute; inset: -7px; pointer-events: none;
+  background:
+    var(--h) left 0 top 6px / var(--arm) 1px no-repeat, var(--h) left 6px top 0 / 1px var(--arm) no-repeat,
+    var(--h) right 0 top 6px / var(--arm) 1px no-repeat, var(--h) right 6px top 0 / 1px var(--arm) no-repeat,
+    var(--h) left 0 bottom 6px / var(--arm) 1px no-repeat, var(--h) left 6px bottom 0 / 1px var(--arm) no-repeat,
+    var(--h) right 0 bottom 6px / var(--arm) 1px no-repeat, var(--h) right 6px bottom 0 / 1px var(--arm) no-repeat;
+}
+
+.cards { display: grid; gap: clamp(1.5rem, 3vw, 2.25rem); }
+
+/* Footer */
+.site-foot { padding: 2rem 0 2.5rem; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--muted); }
+.site-foot-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; }
+/* Fan-art credit: small print, a hairline above it */
+.site-foot-fan {
+  flex-basis: 100%; max-width: 72ch; margin-top: 0.9rem; padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  font-size: 0.8rem; line-height: 1.55; color: var(--muted);
+}

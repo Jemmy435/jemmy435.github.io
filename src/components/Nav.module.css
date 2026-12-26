@@ -1,0 +1,130 @@
+/* Transparent over the hero; frosted once the page scrolls. Links use --ink by day,
+   since the day sky at the top of the hero is a mid blue. */
+.nav {
+  --nav-ink: var(--body);
+  position: sticky; top: 0; z-index: 50;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.35s ease, background-color 0.35s ease, -webkit-backdrop-filter 0.35s ease, backdrop-filter 0.35s ease;
+}
+:global([data-theme="light"]) .nav { --nav-ink: var(--ink); }
+.nav[data-scrolled="true"] {
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom-color: var(--line);
+}
+:global(html[data-switching]) .nav { transition-duration: 0.6s; }
+
+.inner { display: flex; align-items: center; gap: 0.75rem; height: 68px; }
+
+.brand {
+  display: inline-flex; align-items: center; gap: 0.7rem; margin-right: auto;
+  color: var(--ink); text-decoration: none; font-weight: 600;
+  transition: color 0.6s ease;
+}
+.seal { display: block; flex: none; width: 36px; height: 36px; }
+.brandName { font-size: 1rem; letter-spacing: 0.005em; }
+
+.links { display: flex; gap: 0.1rem; list-style: none; }
+.links a {
+  position: relative; display: block; padding: 0.5rem 0.75rem; border-radius: 999px;
+  color: var(--nav-ink); text-decoration: none; font-size: 0.94rem; font-weight: 500;
+  transition: color 0.2s, background-color 0.2s;
+}
+.links a:hover { color: var(--ink); background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+.links a[aria-current="true"] { color: var(--ink); }
+.links a[aria-current="true"]::after {
+  content: ""; position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.25rem; height: 2px;
+  border-radius: 2px; background: var(--aqua);
+}
+:global(html[data-switching]) .links a { transition-duration: 0.6s; }
+
+.iconBtn {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink);
+  transition: border-color 0.2s, transform 0.3s;
+}
+.iconBtn:hover { border-color: var(--brass); }
+.menuBtn { display: none; }
+
+/* ---------- Theme pill: dark indigo with a crescent for Ousia, warm white and gold with a sun for Pneuma ---------- */
+.modeBtn {
+  --pill-bg: #1c1a4c;
+  --pill-line: #4a45ab;
+  --pill-ink: #ecebff;
+  --pill-well: #0e0c2e;
+  --pill-icon: #bdb5ff;
+  --pill-glow: rgb(139 120 255 / 0.7);
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  height: 40px; padding: 0 0.95rem 0 0.32rem; border-radius: 999px;
+  border: 1px solid var(--pill-line); background: var(--pill-bg); color: var(--pill-ink);
+  font: inherit; font-size: 0.9rem; font-weight: 600; line-height: 1; letter-spacing: 0.01em; white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 6px 18px -10px var(--pill-glow);
+  transition: background-color 0.6s ease, border-color 0.6s ease, color 0.6s ease, box-shadow 0.6s ease;
+}
+:global([data-theme="light"]) .modeBtn {
+  --pill-bg: #fff8e5;
+  --pill-line: #dcaa3c;
+  --pill-ink: #2a2108;
+  --pill-well: #ffe6a6;
+  --pill-icon: #d48f0c;
+  --pill-glow: rgb(236 176 40 / 0.6);
+}
+.modeBtn:hover { border-color: color-mix(in srgb, var(--pill-line) 60%, var(--pill-ink)); }
+.modeBtn:focus-visible { outline: 2px solid var(--aqua); outline-offset: 2px; }
+
+.modeIcon {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--pill-well); color: var(--pill-icon);
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+.modeIcon svg {
+  grid-area: 1 / 1; width: 18px; height: 18px; overflow: visible;
+  filter: drop-shadow(0 0 3px var(--pill-glow));
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.moon path { fill: currentColor; }
+.sun circle { fill: currentColor; }
+.sun path { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.sun { opacity: 0; transform: rotate(-90deg) scale(0.4); }
+:global([data-theme="light"]) .moon { opacity: 0; transform: rotate(90deg) scale(0.4); }
+:global([data-theme="light"]) .sun { opacity: 1; transform: none; }
+
+/* Both names share one cell, so the pill keeps its width when the theme flips */
+.modeLabel { display: grid; }
+.modeLabel > span { grid-area: 1 / 1; transition: opacity 0.6s ease, visibility 0.6s; }
+.labelPneuma { opacity: 0; visibility: hidden; }
+:global([data-theme="light"]) .labelOusia { opacity: 0; visibility: hidden; }
+:global([data-theme="light"]) .labelPneuma { opacity: 1; visibility: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .modeIcon svg { transition: opacity 0.6s ease; transform: none; }
+  :global([data-theme="light"]) .moon { transform: none; }
+}
+
+.progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  transform-origin: 0 50%; transform: scaleX(var(--p, 0));
+  background: linear-gradient(90deg, var(--aqua), var(--primary));
+}
+
+@media (max-width: 380px) {
+  .brandName { display: none; }
+}
+@media (max-width: 860px) {
+  .links a { padding: 0.5rem 0.6rem; font-size: 0.9rem; }
+}
+@media (max-width: 760px) {
+  .menuBtn { display: grid; }
+  .links {
+    position: absolute; top: 68px; left: 0; right: 0; display: none; flex-direction: column; gap: 0.1rem;
+    padding: 0.6rem clamp(1.1rem, 4vw, 2.5rem) 1rem;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .links a { padding: 0.75rem 0.8rem; border-radius: 10px; font-size: 0.95rem; }
+  .links a[aria-current="true"]::after { left: 0; right: auto; top: 25%; bottom: 25%; width: 2px; height: auto; }
+  .nav[data-open="true"] .links { display: flex; }
+  /* An open menu needs the bar behind it */
+  .nav[data-open="true"] { background: var(--bg); border-bottom-color: var(--line); }
+}

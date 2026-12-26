@@ -1,0 +1,14 @@
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; }
+.state { display: inline-flex; align-items: center; gap: 0.55rem; font-size: 0.95rem; font-weight: 500; color: var(--ink); }
+.dot { width: 8px; height: 8px; transform: rotate(45deg); background: var(--stream); box-shadow: 0 0 8px var(--stream); transition: background-color 0.3s, box-shadow 0.3s; }
+.bar[data-phase="running"] .dot { background: var(--brass); box-shadow: 0 0 8px var(--brass); }
+@media (prefers-reduced-motion: no-preference) {
+  .bar[data-phase="running"] .dot { animation: blink 0.9s ease-in-out infinite; }
+}
+@keyframes blink { 50% { opacity: 0.35; } }
+
+/* The plan's gear turns only while it works, and then faster than the others */
+.stage :global(.gear-core) { animation-duration: 6s; }
+.stage[data-idle="true"] :global(.gear-core) { animation-play-state: paused; }
+
+.note { font-size: 0.86rem; font-weight: 500; line-height: 1.5; color: var(--muted); }

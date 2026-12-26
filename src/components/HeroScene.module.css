@@ -1,0 +1,107 @@
+/* The hero's ambient light. The canvas colour is on the hero itself (Hero.module.css);
+   --ease is the switch curve, set there too. Ousia is the default, Pneuma applies under
+   [data-theme="light"].
+
+   Three orbs, each a radial gradient blurred by 120px (blur-[120px] in the markup, on the still
+   gradient layers so the blur is drawn once; the drift and the swap move the blurred result):
+   one  the leading aura: twilight violet (Ousia) behind the energy orb / sky cyan (Pneuma) low on the left
+   two  its counterpart: sapphire indigo (Ousia) low on the left / champagne gold (Pneuma) behind the energy orb
+   three a faint highlight: periwinkle (Ousia) / sky cyan (Pneuma), high on the left
+   Switching sends one and two across to trade places with a soft pulse while the colours crossfade. */
+
+/* The light ends 2px short of the hero's bottom edge, inside the fade's opaque band (Hero.module.css):
+   at fractional screen scales (125%, browser zoom) that edge falls between device pixels, where the
+   fade only partly covers the last row and a sliver of the light showed through as a line */
+.scene { position: absolute; inset: 0 0 2px; z-index: -3; overflow: hidden; pointer-events: none; }
+.aura { position: absolute; inset: 0; }
+
+.orb {
+  position: absolute; left: var(--x); top: var(--y);
+  width: var(--size); aspect-ratio: 1; translate: -50% -50%;
+  transition: left 800ms var(--ease), top 800ms var(--ease);
+}
+.drift { position: absolute; inset: 0; border-radius: 50%; }
+.pn,
+.ou {
+  position: absolute; inset: 0; border-radius: 50%;
+  transition: opacity 800ms var(--ease);
+}
+.pn { background: radial-gradient(closest-side, var(--pn) 0%, var(--pn) 34%, transparent 100%); opacity: 0; }
+.ou { background: radial-gradient(closest-side, var(--ou) 0%, var(--ou) 34%, transparent 100%); opacity: var(--ou-o, 1); }
+:global([data-theme="light"]) .pn { opacity: var(--pn-o, 1); }
+:global([data-theme="light"]) .ou { opacity: 0; }
+
+/* Ousia: violet behind the energy orb, sapphire low on the left, a breath of periwinkle up high */
+.one { --size: 66vmax; --x: 74%; --y: 32%; --ou: #2e1f5e; --pn: #dceaf8; }
+.two { --size: 60vmax; --x: 18%; --y: 82%; --ou: #182b5c; --pn: #f5e2b8; }
+.three { --size: 40vmax; --x: 38%; --y: 22%; --ou: #8e9eff; --ou-o: 0.13; --pn: #dceaf8; --pn-o: 0.75; }
+/* Pneuma: the two main orbs trade places, champagne gold coming round behind the energy orb */
+:global([data-theme="light"]) .one { --x: 18%; --y: 82%; }
+:global([data-theme="light"]) .two { --x: 74%; --y: 32%; }
+:global([data-theme="light"]) .three { --x: 46%; --y: 18%; }
+
+/* A faint glow that trails the pointer (HeroScene sets --mx and --my) */
+.cursor {
+  position: absolute; left: 0; top: 0; width: 36vmax; aspect-ratio: 1;
+  translate: calc(var(--mx, 0px) - 50%) calc(var(--my, 0px) - 50%);
+  opacity: 0; transition: opacity 1.2s ease;
+}
+.cursor[data-on] { opacity: 1; }
+.cursor::before,
+.cursor::after { content: ""; position: absolute; inset: 0; border-radius: 50%; transition: opacity 800ms var(--ease); }
+.cursor::before { background: radial-gradient(closest-side, rgb(142 158 255 / 0.13) 0%, transparent 100%); }
+.cursor::after { background: radial-gradient(closest-side, rgb(245 226 184 / 0.5) 0%, transparent 100%); opacity: 0; }
+:global([data-theme="light"]) .cursor::before { opacity: 0; }
+:global([data-theme="light"]) .cursor::after { opacity: 1; }
+
+/* Dither: a tile of pure black and pure white pixels at 1.2% alpha over everything. It breaks
+   the long, dark gradients' 8-bit steps (which would show as faint rings) without tinting the
+   canvas: on average it moves a colour by about one level. Drawn once, never repainted. */
+.grain {
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='discrete' tableValues='0 1'/%3E%3CfeFuncG type='discrete' tableValues='0 1'/%3E%3CfeFuncB type='discrete' tableValues='0 1'/%3E%3CfeFuncA type='linear' slope='0' intercept='0.012'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* ---------- Commissioned paintings ---------- */
+.paintings { position: absolute; inset: 0; }
+.painting {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transition: opacity 800ms var(--ease);
+}
+.forOusia { opacity: 1; }
+.forPneuma { opacity: 0; }
+:global([data-theme="light"]) .forOusia { opacity: 0; }
+:global([data-theme="light"]) .forPneuma { opacity: 1; }
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Drift and breathe: each orb on its own 14s path, out of step with the others */
+  .one .drift { animation: float-one 14s ease-in-out infinite; }
+  .two .drift { animation: float-two 14s ease-in-out -4.7s infinite; }
+  .three .drift { animation: float-three 14s ease-in-out -9.3s infinite; }
+  /* The switch: a soft swell as the orbs cross */
+  :global(html[data-switching]) .orb { animation: flare 800ms var(--ease); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb { transition: none; }
+}
+@keyframes float-one {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(4%, -5%) scale(1.07); }
+  66% { transform: translate(-5%, 3%) scale(0.95); }
+}
+@keyframes float-two {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-4%, 4%) scale(0.94); }
+  66% { transform: translate(5%, -3%) scale(1.06); }
+}
+@keyframes float-three {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(8%, 6%) scale(1.12); }
+}
+@keyframes flare {
+  0% { scale: 1; }
+  38% { scale: 1.22; }
+  100% { scale: 1; }
+}
