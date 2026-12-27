@@ -16,10 +16,10 @@ export const projects: Project[] = [
     id: "app-updates",
     layout: "featured",
     tag: "Endpoint automation",
-    status: { label: "Built, pilot next", tone: "wip" },
+    status: { label: "Built and tested", tone: "live" },
     title: "Automatic app updates for Windows and Mac with Intune and GitHub Actions",
     lead:
-      "Intune installs apps, but with Business Premium it doesn't keep them up to date. This pipeline finds new versions, tests each one on a clean machine, asks a person to approve it and rolls it out in two steps: a pilot group first, then everyone.",
+      "Intune installs apps, but with Business Premium it doesn't keep them up to date. This pipeline does that for a short list of approved apps: it finds new versions, tests each one on a clean machine, asks a person to approve it and rolls it out to a pilot group first, then to everyone. The repository also compares it with ready-made tools and says when to choose one of those.",
     facts: [
       { value: "2", label: "platforms: Windows and macOS" },
       { value: "3", label: "good days in the pilot group first" },

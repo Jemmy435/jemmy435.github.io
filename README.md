@@ -17,7 +17,7 @@ I'm a DevOps and security engineer based in Batam, Indonesia. My portfolio shows
 
 | Project | What it does | Status |
 |---|---|---|
-| **App updates for Windows laptops and Macs** ([code](https://github.com/Jemmy435/intune-app-pipeline)) | Finds new versions of approved apps, tries each one on a clean machine and asks a person to approve it. Microsoft Intune then gives it to a pilot group first, and after three good days to everyone. | Built, pilot next |
+| **App updates for Windows laptops and Macs** ([code](https://github.com/Jemmy435/intune-app-pipeline)) | Finds new versions of approved apps, tries each one on a clean machine and asks a person to approve it. Microsoft Intune then gives it to a pilot group first, and after three good days to everyone. The repository compares it with ready-made tools and says when to choose one of those. | Built and tested |
 | **Expiry watcher for Microsoft 365** ([code](https://github.com/Jemmy435/Entra-Expiry-Watcher-)) | Checks every morning which app secrets, certificates and Apple tokens are about to expire, and warns in Teams before something stops working. | Built, rollout next |
 | **Regional email signatures** | Gives every mailbox in a multi-country Microsoft 365 tenant the signature of its own office, and keeps it up to date every night. | In production |
 | **Disaster recovery on AWS** | Keeps a ready copy of a website in a second region and switches to it when the first one fails. On the site you can cause that failure yourself and watch what takes over. | Completed |
