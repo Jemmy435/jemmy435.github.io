@@ -20,7 +20,7 @@ export const skillGroups: SkillGroup[] = [
       { name: "Azure Blob Storage", level: "prod" },
       { name: "Azure Automation", level: "prod" },
       { name: "Domains and DNS", level: "prod" },
-      { name: "Terraform", level: "learn" },
+      { name: "Terraform", level: "prod" },
     ],
   },
   {
